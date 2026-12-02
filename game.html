@@ -658,10 +658,11 @@ function populate(){
 
 /* ---------- incidentes ---------- */
 function crimLook(sub){const L=randomLook('m');L.uni=sub==='ataque'?'villain':'thief';return L}
+function pickRef(){const c=[...(player?[player]:[]),...OTHERS.values()];return c.length?pick(c):{x:cam.x+VW/2,y:cam.y+VH/2}}
 function spawnCrime(){
  if(incidents.filter(i=>i.type==='crime'&&!i.done).length>=2)return;
  const sub=R()<.45?'atraco':R()<.6?'robo':'ataque';
- const ref=player||{x:cam.x+VW/2,y:cam.y+VH/2};
+ const ref=pickRef();
  let victim=null,bld=null,tgt;
  if(sub!=='robo'){const c=people.filter(p=>p.kind==='cit'&&!p.hidden&&!p.waiting&&!p.soccer&&p.age!=='niño'&&(p.state==='idle'||p.state==='walk')).sort((a,b)=>dist(a,ref)-dist(b,ref)).slice(0,8);if(!c.length)return;victim=pick(c);tgt=victim}
  else{const c=buildings.filter(b=>b.kind!=='tower'&&b!==HOME&&!['police','fire','hospital'].includes(b.bk)).sort((a,b)=>dist(doorPx(a),ref)-dist(doorPx(b),ref)).slice(0,6);bld=pick(c);tgt=doorPx(bld)}
@@ -685,7 +686,7 @@ function toDoor(p){let b=null,bd=1e9;for(const q of buildings){const d=dist(door
 function addInjured(v){incidents.push({type:'injured',victim:v,active:true,reported:false,auto:rand(5,8),done:false})}
 function spawnFire(){
  if(incidents.some(i=>i.type==='fire'&&!i.done))return;
- const ref=player||{x:cam.x+VW/2,y:cam.y+VH/2};
+ const ref=pickRef();
  const c=buildings.filter(b=>b.kind!=='work'&&b!==HOME&&dist(doorPx(b),ref)<T*22);if(!c.length)return;
  const b=pick(c);b.fire=1;incidents.push({type:'fire',bld:b,active:true,reported:false,auto:rand(7,10),done:false});
  news(`🔥 ¡Incendio en un edificio de ${where(doorPx(b))}!`);
@@ -693,12 +694,12 @@ function spawnFire(){
 }
 function spawnAnimal(){
  if(incidents.some(i=>i.type==='animal'&&!i.done))return;
- const ref=player||{x:cam.x+VW/2,y:cam.y+VH/2};const t=ringTile(ref.x,ref.y,6,14);if(!t)return;
+ const ref=pickRef();const t=ringTile(ref.x,ref.y,6,14);if(!t)return;
  const d={x:t.x,y:t.y,col:pick(['#c58b4e','#f2e6d0','#8c8c8c']),hurt:true,ph:0};dogs.push(d);
  const inc={type:'animal',dog:d,active:true,reported:false,auto:rand(18,24),done:false};d.inc=inc;incidents.push(inc);
  news(`🐶 Un perrito está herido en ${where(d)}`);
 }
-function report(inc,byPlayer){
+function report(inc,byPlayer){if(inc.remote){inc.reported=true;S.act={k:'call',at:Date.now()};return}
  if(inc.reported)return;inc.reported=true;
  if(!byPlayer&&inc.type!=='animal')news(inc.type==='crime'?'📞 Un vecino llamó al 123':inc.type==='fire'?'📞 Llamaron a los bomberos':'📞 Llamaron a la ambulancia');
  if(inc.type==='crime'){const cops=people.filter(p=>p.kind==='cop'&&!p.hidden&&p.state!=='chase'&&p.state!=='escort').sort((a,b)=>dist(a,inc.crim)-dist(b,inc.crim));
@@ -710,11 +711,12 @@ function report(inc,byPlayer){
 }
 function incPos(i){if(i.type==='crime')return i.crim.hidden&&i.bld?doorPx(i.bld):i.crim;if(i.type==='injured')return i.victim;if(i.type==='fire')return doorPx(i.bld);return i.dog}
 function mkVeh(type,from,inc){const d=doorPx(from),v={type,x:d.x,y:d.y,path:[],spd:type==='fire'?4:5,inc,state:'go',home:from,timer:0,dir:'d',ph:0};const t=incPos(inc);goTo(v,t.x,t.y,'car');vehicles.push(v)}
-function arrest(c,by){
+function arrest(c,by,nm){
  c.state='arrested';c.path=[];c.inc.done=true;c.inc.active=false;say(c,'😣 ¡Me atraparon!',3);c.timer=3.5;
  S.safety=Math.min(100,S.safety+6);
  if(c.victim&&!c.victim.hidden&&c.sub==='atraco')say(c.victim,'¡Gracias! Recuperé mi billetera 😊',3);
  if(by===player){addCoins(25,'👮 ¡Atrapaste al ladrón!');S.stars++;unlock('heroe');news(`🚓 ${S.name} atrapó a un ladrón`)}
+ else if(by==='remote'){c.timer=3.5;news(`🚓 ${nm} atrapó a un ladrón`)}
  else{by.state='escort';by.crim=c;c.escort=by;by.spd=1.6;const d=doorPx(WORK.police);goTo(by,d.x,d.y);news('🚓 ¡La policía atrapó al ladrón!');
   for(const p of people)if(p.kind==='cop'&&p.state==='chase'&&p.target===c){p.state='idle';p.spd=1.4;p.target=null}}
 }
@@ -819,12 +821,12 @@ function playerStuff(dt){
  if(p.dance>0){p.dance-=dt;p.mv=false}
  if(cityInteract(dt))return;
  if(p.spray>0){p.spray-=dt;p.mv=false;const b=p.sprayB;for(let i=0;i<2;i++)parts.push({x:p.x,y:p.y-14,vx:(b.x*T+b.w*T/2-p.x)/40+rand(-8,8),vy:-b.hp/30-30+rand(-10,10),life:1,t:'w'});
-  if(p.spray<=0){b.fire=0;p.sprayInc.done=true;addCoins(25,'🧯 ¡Apagaste el incendio!');S.stars++;unlock('heroe');news(`🚒 ${S.name} apagó un incendio`);S.safety=Math.min(100,S.safety+3)}}
+  if(p.spray<=0){b.fire=0;p.sprayInc.done=true;if(p.sprayInc.remote)S.act={k:'ext',i:p.sprayInc.rid,at:Date.now()};addCoins(25,'🧯 ¡Apagaste el incendio!');S.stars++;unlock('heroe');news(`🚒 ${S.name} apagó un incendio`);S.safety=Math.min(100,S.safety+3)}}
  S.workCd-=dt;
  if(S.mode!=='play')return;
  const wb=WORK[PROFS[S.prof].bld],wd=doorPx(wb);
  if(S.workCd<=0&&dist(p,wd)<14)openWork();
- for(const inc of incidents){if(inc.done)continue;
+ for(const inc of incidents){if(inc.done)continue;if(inc.remote){remoteHandle(inc,p);continue}
   if(S.prof==='pol'&&inc.type==='crime'&&inc.active&&!inc.crim.hidden&&dist(p,inc.crim)<18)arrest(inc.crim,p);
   else if(S.prof==='doc'&&inc.type==='injured'&&dist(p,inc.victim)<20){inc.done=true;const v=inc.victim;v.state='idle';v.timer=2;say(v,`¡Gracias, ${title()}! 😊`,3);addCoins(20,'🩺 ¡Curaste a un vecino!');S.stars++;unlock('heroe');news(`🩺 ${S.name} atendió a un herido`)}
   else if(S.prof==='fire'&&inc.type==='fire'&&!(p.spray>0)&&dist(p,doorPx(inc.bld))<26){p.spray=2.6;p.sprayB=inc.bld;p.sprayInc=inc;say(p,'¡Agua! 💦',1.5)}
@@ -835,11 +837,11 @@ function playerStuff(dt){
 function update(dt){
  S.t+=dt;S.clock+=dt*4;
  for(const b of buildings){if(b.alarm>0)b.alarm-=dt;if(b.fire&&R()<dt*14)parts.push({x:b.x*T+rand(8,b.w*T-8),y:b.y*T-b.hp+rand(0,10),vx:rand(-6,6),vy:rand(-28,-18),life:1,t:'s',r:rand(5,9)})}
- S.crimeT-=dt;if(S.crimeT<=0){spawnCrime();S.crimeT=rand(24,42)}
+ if(NET.role!=='guest'){S.crimeT-=dt;if(S.crimeT<=0){spawnCrime();S.crimeT=rand(24,42)}
  S.fireT-=dt;if(S.fireT<=0){spawnFire();S.fireT=rand(70,110)}
- S.animT-=dt;if(S.animT<=0){spawnAnimal();S.animT=rand(55,85)}
+ S.animT-=dt;if(S.animT<=0){spawnAnimal();S.animT=rand(55,85)}}
  cityTick(dt);
- for(const inc of incidents)if(inc.active&&!inc.reported&&!inc.done){inc.auto-=dt;if(inc.auto<=0)report(inc)}
+ for(const inc of incidents)if(inc.active&&!inc.remote&&!inc.reported&&!inc.done){inc.auto-=dt;if(inc.auto<=0)report(inc)}
  for(let i=incidents.length-1;i>=0;i--)if(incidents[i].done&&!incidents[i].keep)incidents.splice(i,1);
  for(const p of people.slice())updPerson(p,dt);
  if(player&&S.mode==='play')playerStuff(dt);
@@ -870,6 +872,7 @@ function render(){
  if(!isNight(20)&&inV(ball.x,ball.y,20))L.push({y:ball.y,ball:1});
  for(const q of S.picks)if(inV(q.x,q.y,20))L.push({y:q.y-1,pk:q});
  for(const q of OTHERS.values())if(inV(q.x,q.y,40))L.push({y:q.y,op:q});
+ if(NET.role==='guest'){for(const e of REM.ent.values())if(inV(e.x,e.y,40))L.push(e.kind==='rd'?{y:e.y,d:e}:{y:e.y,p:e});for(const v of REM.veh)if(inV(v.x,v.y,40))L.push({y:v.y+6,v})}
  L.sort((a,b)=>a.y-b.y);
  for(const o of L){
   if(o.b){const b=o.b,bx=b.x*T,by=b.base-b.ih;let a=1;if(player&&S.mode!=='menu'&&player.y<b.base&&player.y>by+6&&player.x>bx-4&&player.x<bx+b.w*T+4)a=.42;
@@ -899,6 +902,7 @@ function render(){
  for(const d of dogs)if(d.lost&&Math.floor(S.t/1.5)%2&&inV(d.x,d.y,40))bubble(ctx,'¡Miau! 😿',d.x,d.y-14);
  for(const p of people)if(p.bub&&!p.hidden&&inV(p.x,p.y,60))bubble(ctx,p.bub.t,p.x,p.y-(p.age==='niño'?22:30));
  for(const q of OTHERS.values())if(q.bub&&inV(q.x,q.y,60))bubble(ctx,q.bub.t,q.x,q.y-30);
+ for(const q of REM.ent.values())if(q.bub&&inV(q.x,q.y,60))bubble(ctx,q.bub.t,q.x,q.y-30);
  if(player&&player.bub&&S.mode!=='menu')bubble(ctx,player.bub.t,player.x,player.y-30);
  if(tap&&player){ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(tap.x,tap.y,8+Math.sin(S.t*8)*2,4,0,0,7);ctx.stroke()}
  const dk=dark();
@@ -1253,7 +1257,7 @@ function updSoccer(p,dt){
  tx=Math.max(PB.x0+6,Math.min(PB.x1-6,tx));ty=Math.max(PB.y0+6,Math.min(PB.y1-6,ty));
  const dx=tx-p.x,dy=ty-p.y,d=Math.hypot(dx,dy);
  if(d>3){const st=Math.min(d,(chase?1.9:1.3)*T*dt);p.x+=dx/d*st;p.y+=dy/d*st;p.mv=true;p.ph+=dt*9;p.dir=Math.abs(dx)>Math.abs(dy)?(dx<0?'l':'r'):(dy<0?'u':'d')}else p.mv=false;
- if(chase&&p.kcd<=0&&dist(p,ball)<11&&ball.z<6){const a=Math.atan2(dy0,dx0)+rand(-.5,.5);kick(p,Math.cos(a),Math.sin(a),rand(130,210));p.kcd=1;if(R()<.3)say(p,pick(['¡Pásala!','¡Toma!','¡Uyy!','¡Vamos!']),1.2)}
+ if(chase&&p.kcd<=0&&dist(p,ball)<11&&ball.z<6){const a=Math.atan2(dy0,dx0)+rand(-.5,.5);if(NET.role!=='guest')kick(p,Math.cos(a),Math.sin(a),rand(130,210));p.kcd=1;if(R()<.3)say(p,pick(['¡Pásala!','¡Toma!','¡Uyy!','¡Vamos!']),1.2)}
 }
 
 /* misiones */
@@ -1297,7 +1301,7 @@ function cityInteract(dt){
   else{m.carry=m.M.item;m.step=1;m.txt=`${m.carry} Llévaselo a ${m.giver.name}`;toast(`¡Tienes ${m.carry}! Ahora llévaselo a ${m.giver.name}`)}}}
  if(lifeTick(dt))return true;
  for(let i=S.picks.length-1;i>=0;i--){const q=S.picks[i];if(dist(p,q)<16){S.picks.splice(i,1);const n=q.t==='star'?3:1;S.coins+=n;parts.push({t:'txt',txt:'+'+n+' 🪙',x:q.x,y:q.y-12,vx:0,vy:-30,life:1});sfx('coin')}}
- S.kcd-=dt;if(!isNight(20)&&S.kcd<=0&&dist(p,ball)<13&&ball.z<6){const dx=ball.x-p.x,dy=ball.y-p.y,l=Math.hypot(dx,dy)||1;kick(p,dx/l,dy/l,230);S.kcd=.4}
+ S.kcd-=dt;if(!isNight(20)&&S.kcd<=0&&dist(p,ball)<13&&ball.z<6){const dx=ball.x-p.x,dy=ball.y-p.y,l=Math.hypot(dx,dy)||1;if(NET.role==='guest')S.act={k:'kick',x:dx/l,y:dy/l,at:Date.now()};else kick(p,dx/l,dy/l,230);S.kcd=.4}
  const tx=Math.floor(p.x/T),ty=Math.floor(p.y/T),t=at(tx,ty);S.cwTip-=dt;S.jwTip-=dt;
  if(t===CW&&!p.cw){const ax=VR.some(v=>tx===v||tx===v+1)?'v':'h';p.cw={safe:lightOf(ax)==='r'};if(!p.cw.safe&&S.cwTip<=0){S.cwTip=25;toast('🚦 ¡Espera! El semáforo de los carros está en verde. Cruza cuando esté en rojo para ellos.',4500)}}
  else if(t!==CW&&t!==RD&&p.cw){if(p.cw.safe){S.st.cross++;S.coins+=1;if(S.st.cross===1||S.st.cross%4===0)toast('🚦 ¡Muy bien! Cruzaste por la cebra con el semáforo en rojo para los carros. +1 🪙');if(S.st.cross>=5)unlock('peaton')}p.cw=null}
@@ -1311,7 +1315,7 @@ function cityTick(dt){
  if(S.rain>0&&R()<dt*.5){const c=people.filter(p=>p.kind==='cit'&&!p.hidden&&p.state==='walk');if(c.length)say(pick(c),pick(['¡Qué aguacero! 🌧️','¡Llueve y llueve!','Menos mal traje paraguas ☂️']))}
  S.pickT-=dt;if(S.pickT<=0&&S.picks.length<16){S.pickT=2.5;for(let i=0;i<20;i++){const x=Math.floor(R()*W),y=SKYR+1+Math.floor(R()*(H-SKYR-1)),t=at(x,y);if(t===SW||t===PT){S.picks.push({x:x*T+16,y:y*T+20,t:R()<.12?'star':'coin',ph:R()*6});break}}}
  S.reqT-=dt;if(S.reqT<=0){S.reqT=6;giveReqs()}
- updBall(dt);
+ if(NET.role!=='guest')updBall(dt);
  if(player){if(S.coins>=100)unlock('rico');if(dark()>.7)unlock('noche')}
 }
 
@@ -1506,12 +1510,13 @@ function applyPeer(p){const pr=p.presence||{};if(!pr.n)return;let o=OTHERS.get(p
 function netStatus(){const pill=$('#hNet');if(!pill)return;const on=!!ROOM;pill.hidden=!on;if(!on)return;const names=[...OTHERS.values()].map(o=>o.n);$('#hPl').textContent=names.length+1;pill.title=names.length?'Jugando contigo: '+names.join(', '):'Solo tú por ahora. Comparte el enlace para jugar con más personas.'}
 (async()=>{try{const c=window.claude;if(!c||!c.use)return;const r=await c.use('room');if(!r)return;ROOM=r;
  r.onPeers(ch=>{for(const p of ch.left){const o=OTHERS.get(p.peer);if(o&&player)toast(`👋 ${o.n} salió de la ciudad`);OTHERS.delete(p.peer)}
-  for(const p of ch.peers)if(!p.sameTab&&p.kind==='viewer')applyPeer(p);netStatus()},()=>{ROOM=null;OTHERS.clear();netStatus()});
+  for(const p of ch.peers)if(!p.sameTab&&p.kind==='viewer')applyPeer(p);netRoles(ch);netStatus()},()=>{ROOM=null;OTHERS.clear();netStatus()});
  netStatus()}catch(e){ROOM=null}})();
 function netTick(dt){
+ remTick(dt);
  for(const o of OTHERS.values()){const dx=o.tx-o.x,dy=o.ty-o.y,d=Math.hypot(dx,dy);if(d>T*6){o.x=o.tx;o.y=o.ty}else{const k=Math.min(1,dt*8);o.x+=dx*k;o.y+=dy*k}if(o.mv)o.ph+=dt*12;if(o.dance>0)o.dance-=dt;if(o.bub){o.bub.life-=dt;if(o.bub.life<=0)o.bub=null}}
  if(!ROOM||!player)return;netT-=dt;if(netT>0)return;netT=.12;
- const pr={n:S.name,p:S.prof,l:S.look,x:Math.round(player.x),y:Math.round(player.y),d:player.dir,m:player.mv?1:0,st:S.mode,s:S.say||null};
+ const pr={n:S.name,p:S.prof,l:S.look,x:Math.round(player.x),y:Math.round(player.y),d:player.dir,m:player.mv?1:0,st:S.mode,s:S.say||null,a:S.act||null};if(NET.role==='host')pr.w=worldSnap();
  const j=JSON.stringify(pr);if(j===lastNet)return;lastNet=j;ROOM.presence(pr).catch(()=>{})}
 function drawOther(o){const c=ctx;c.globalAlpha=o.st==='play'?1:.55;
  drawPerson(c,o.x,o.y,.82,o.look,{mv:o.mv,ph:o.ph,dir:o.dir,dance:o.dance>0?S.t:0});c.globalAlpha=1;
@@ -1523,6 +1528,73 @@ function togglePhr(){const p=$('#phr');p.hidden=!p.hidden}
 $('#phr').innerHTML=PHR.slice(0,9).map((t,i)=>`<button data-i="${i}">${t}</button>`).join('');
 $('#phr').querySelectorAll('button').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(player&&S.mode==='play'){say(player,PHR[i],3);netSay(i)}$('#phr').hidden=true});
 $('#bPhr').onclick=togglePhr;
+/* ---------- ciudad compartida: un dispositivo maneja las emergencias y el balón, los demás las ven ---------- */
+const NET={role:'solo',me:null,host:null};let NUID=0;
+const REM={ent:new Map(),inc:new Map(),veh:[],ball:null};
+const ACTS={};
+const CST=['approach','act','flee','arrested','inside','leave'],ITY=['crime','injured','fire','animal'];
+const uidOf=o=>o.uid||(o.uid=++NUID);
+function worldSnap(){const w={c:[],p:[],h:[],g:[],v:[],n:[],f:[],a:[],b:[Math.round(ball.x),Math.round(ball.y),Math.round(ball.z)]};
+ for(const p of people){if(p.hidden)continue;
+  if(p.kind==='crook')w.c.push({i:uidOf(p),k:p.look.uni==='villain'?1:0,x:Math.round(p.x),y:Math.round(p.y),d:p.dir,m:p.mv?1:0,s:Math.max(0,CST.indexOf(p.state)),l:p.loot?1:0});
+  else if(p.kind==='cop'&&(p.state==='chase'||p.state==='escort'))w.p.push({i:uidOf(p),x:Math.round(p.x),y:Math.round(p.y),d:p.dir,m:p.mv?1:0});
+  if(p.state==='injured')w.h.push({i:uidOf(p),x:Math.round(p.x),y:Math.round(p.y),l:p.look})}
+ for(const d of dogs)if(d.hurt)w.g.push({i:uidOf(d),x:Math.round(d.x),y:Math.round(d.y),c:d.col});
+ for(const v of vehicles)w.v.push({t:v.type==='fire'?1:0,x:Math.round(v.x),y:Math.round(v.y),d:v.dir});
+ for(const n of incidents){if(n.done||!n.active)continue;const e=n.type==='crime'?uidOf(n.crim):n.type==='injured'?uidOf(n.victim):n.type==='fire'?n.bld.id:uidOf(n.dog);w.n.push({i:uidOf(n),t:ITY.indexOf(n.type),r:n.reported?1:0,e})}
+ for(const b of buildings){if(b.fire)w.f.push(b.id);if(b.alarm>0)w.a.push(b.id)}
+ if(JSON.stringify(w).length>3000)for(const h of w.h)h.l=null;
+ return w}
+const crookLook=(k,i)=>({g:'m',skin:SKINS[i%6],hair:'corto',hairC:'#2a1a12',face:['round','oval','square'][i%3],shirt:'#222',pants:'#333',cloth:'casual',uni:k?'villain':'thief',acc:{}});
+const copLook=i=>({g:i%2?'f':'m',skin:SKINS[(i+2)%6],hair:i%2?'cola':'corto',hairC:'#2a1a12',face:'round',shirt:'#24427c',pants:'#1b2f57',cloth:'casual',uni:'police',acc:{}});
+function remEnt(id,x,y,mk){let o=REM.ent.get(id);if(!o){o=Object.assign({x,y,ph:0,dir:'d',hidden:0},mk());REM.ent.set(id,o)}o.tx=x;o.ty=y;o.seen=1;return o}
+function applyWorld(w){if(!w||typeof w!=='object')return;const N=(v)=>num(v,0),arr=a=>Array.isArray(a)?a.slice(0,30):[];
+ for(const o of REM.ent.values())o.seen=0;
+ for(const c of arr(w.c)){const i=c.i|0,o=remEnt('c'+i,N(c.x),N(c.y),()=>({look:crookLook(c.k?1:0,i),kind:'rc'}));o.state=CST[c.s|0]||'flee';o.loot=!!c.l;o.mv=!!c.m;o.dir=oneOf(c.d,['u','d','l','r'],'d')}
+ for(const c of arr(w.p)){const i=c.i|0,o=remEnt('p'+i,N(c.x),N(c.y),()=>({look:copLook(i),kind:'rp',state:'chase'}));o.mv=!!c.m;o.dir=oneOf(c.d,['u','d','l','r'],'d')}
+ for(const c of arr(w.h)){const i=c.i|0,o=remEnt('h'+i,N(c.x),N(c.y),()=>({look:c.l?cleanLook(c.l):copLook(i),kind:'rh'}));if(o.state!=='idle')o.state='injured';o.mv=false}
+ for(const c of arr(w.g)){const i=c.i|0,o=remEnt('g'+i,N(c.x),N(c.y),()=>({kind:'rd',col:HEX.test(c.c)?c.c:'#c58b4e',type:'dog'}));if(!o.follow)o.hurt=true}
+ for(const [id,o] of REM.ent)if(!o.seen)REM.ent.delete(id);
+ const vs=arr(w.v);REM.veh=vs.map((v,k)=>{const old=REM.veh[k],x=N(v.x),y=N(v.y);return{type:v.t?'fire':'amb',x:old?old.x:x,y:old?old.y:y,tx:x,ty:y,dir:oneOf(v.d,['u','d','l','r'],'d')}});
+ const keep=new Map();incidents.length=0;
+ for(const n of arr(w.n)){const rid=n.i|0,type=ITY[n.t|0];if(!type)continue;const e=n.e|0;let inc=REM.inc.get(rid)||{remote:true,rid,type,active:true,done:false};
+  inc.reported=!!n.r||inc.reported;inc.crim=REM.ent.get('c'+e);inc.victim=REM.ent.get('h'+e);inc.dog=REM.ent.get('g'+e);inc.bld=buildings[e];
+  if((type==='crime'&&!inc.crim)||(type==='injured'&&!inc.victim)||(type==='animal'&&!inc.dog)||(type==='fire'&&!inc.bld))continue;
+  keep.set(rid,inc);if(!inc.done)incidents.push(inc)}
+ REM.inc=keep;
+ const fs=new Set(arr(w.f)),as=new Set(arr(w.a));for(const b of buildings){b.fire=fs.has(b.id)?1:0;b.alarm=as.has(b.id)?1:0}
+ if(Array.isArray(w.b))REM.ball=[N(w.b[0]),N(w.b[1]),Math.min(200,N(w.b[2]))]}
+function setRole(r){if(r===NET.role)return;const old=NET.role;NET.role=r;
+ if(r==='guest'){for(const p of people.slice())if(p.kind==='crook')removeP(p);
+  for(const p of people){if(p.state==='injured'||p.state==='freeze'){p.state='idle';p.timer=1}if(p.kind==='cop'&&(p.state==='chase'||p.state==='escort')){p.state='idle';p.target=null;p.spd=1.4}}
+  for(const b of buildings){b.fire=0;b.alarm=0}vehicles.length=0;for(let i=dogs.length-1;i>=0;i--)if(dogs[i].inc)dogs.splice(i,1);incidents.length=0;
+  if(player)toast('🤝 Ahora juegas en la misma ciudad que tus amigos: las emergencias y el balón son los mismos para todos.',5000)}
+ else if(old==='guest'){REM.ent.clear();REM.inc.clear();REM.veh=[];REM.ball=null;incidents.length=0;for(const b of buildings){b.fire=0;b.alarm=0}S.crimeT=Math.min(S.crimeT,15)}}
+function netRoles(ch){const me=ch.peers.find(p=>p.sameTab);NET.me=me?me.peer:null;
+ const players=ch.peers.filter(p=>p.kind==='viewer'&&(p.sameTab?!!player:!!(p.presence&&p.presence.n)));
+ let host=null;for(const p of players)if(!host||p.peer<host.peer)host=p;NET.host=host;
+ const role=!player||!NET.me||players.length<2?'solo':host.peer===NET.me?'host':'guest';setRole(role);
+ if(role==='guest'&&host.presence)applyWorld(host.presence.w);
+ if(role==='host')for(const p of players)if(!p.sameTab&&p.presence&&p.presence.a)handleAct(p.peer,p.presence.a,cleanName(p.presence.n))}
+function handleAct(peer,a,name){if(!a||typeof a!=='object'||ACTS[peer]===a.at)return;ACTS[peer]=a.at;const k=a.k,i=a.i|0;
+ if(k==='kick'){const x=+a.x||0,y=+a.y||0,l=Math.hypot(x,y)||1;if(Number.isFinite(l))kick(null,x/l,y/l,230);return}
+ if(k==='call'){for(const n of incidents)if(n.active&&!n.reported&&!n.done&&n.type!=='animal')report(n,false);news(`📞 ${name} llamó al 123`);return}
+ const inc=incidents.find(n=>n.uid===i&&!n.done);if(!inc)return;
+ if(k==='arrest'&&inc.type==='crime'&&inc.active&&inc.crim.state!=='arrested')arrest(inc.crim,'remote',name);
+ else if(k==='heal'&&inc.type==='injured'){inc.done=true;const v=inc.victim;v.state='idle';v.timer=2;say(v,`¡Gracias, ${name}! 😊`,3);news(`🩺 ${name} atendió a un herido`)}
+ else if(k==='ext'&&inc.type==='fire'){inc.done=true;inc.bld.fire=0;news(`🚒 ${name} apagó un incendio`)}
+ else if(k==='pet'&&inc.type==='animal'){inc.done=true;const d=inc.dog;d.hurt=false;setTimeout(()=>{const j=dogs.indexOf(d);if(j>=0)dogs.splice(j,1)},3000);news(`🐾 ${name} curó a un perrito`)}}
+function remoteHandle(inc,p){if(inc.sent)return;let k=null;
+ if(S.prof==='pol'&&inc.type==='crime'&&inc.crim.state!=='arrested'&&dist(p,inc.crim)<18){k='arrest';inc.crim.state='arrested';addCoins(25,'👮 ¡Atrapaste al ladrón!');news(`🚓 ${S.name} atrapó a un ladrón`)}
+ else if(S.prof==='doc'&&inc.type==='injured'&&dist(p,inc.victim)<20){k='heal';inc.victim.state='idle';addCoins(20,'🩺 ¡Curaste a un vecino!')}
+ else if(S.prof==='fire'&&inc.type==='fire'&&!(p.spray>0)&&dist(p,doorPx(inc.bld))<26){inc.sent=true;p.spray=2.6;p.sprayB=inc.bld;p.sprayInc=inc;say(p,'¡Agua! 💦',1.5);return}
+ else if(S.prof==='vet'&&inc.type==='animal'&&dist(p,inc.dog)<20){k='pet';inc.dog.hurt=false;inc.dog.follow=p;addCoins(20,'🐾 ¡Curaste al perrito!')}
+ if(!k)return;inc.sent=true;inc.done=true;S.stars++;unlock('heroe');S.act={k,i:inc.rid,at:Date.now()}}
+function remTick(dt){if(NET.role!=='guest')return;const k=Math.min(1,dt*8);
+ for(const o of REM.ent.values()){if(o.follow){const f=o.follow,dd=Math.hypot(f.x-12-o.x,f.y-o.y);if(dd>6){o.x+=(f.x-12-o.x)*k;o.y+=(f.y-o.y)*k;o.mv=true;o.ph+=dt*14}else o.mv=false;continue}
+  const dx=o.tx-o.x,dy=o.ty-o.y;if(Math.hypot(dx,dy)>T*6){o.x=o.tx;o.y=o.ty}else{o.x+=dx*k;o.y+=dy*k}if(o.mv)o.ph+=dt*(o.kind==='rd'?14:10);if(o.bub){o.bub.life-=dt;if(o.bub.life<=0)o.bub=null}}
+ for(const v of REM.veh){v.x+=(v.tx-v.x)*k;v.y+=(v.ty-v.y)*k}
+ if(REM.ball){ball.x+=(REM.ball[0]-ball.x)*k;ball.y+=(REM.ball[1]-ball.y)*k;ball.z+=(REM.ball[2]-ball.z)*k}}
 /* ---------- guardar el progreso en la cuenta y pasarlo entre dispositivos ---------- */
 const CL={db:null,uid:null,ok:true,busy:false,pend:null,timer:null,cloud:null,told:false};
 function progData(){return{prof:S.prof,look:S.look,name:S.name,coins:S.coins,stars:S.stars,inv:S.inv,food:S.food,st:S.st,stk:S.stk,learn:S.learn,savedAt:Date.now()}}
@@ -1570,7 +1642,7 @@ function recvProg(){
 let last=performance.now();
 function loop(now){
  const dt=Math.min(.05,(now-last)/1000);last=now;
- if(S.mode==='play'||S.mode==='menu')update(dt);else if(S.mode==='work'){workTick(dt);S.clock+=dt*4}
+ const live=S.mode==='play'||S.mode==='menu'||NET.role==='host';if(live)update(dt);if(S.mode==='work'){workTick(dt);if(!live)S.clock+=dt*4}
  let tx,ty;
  if(player&&S.mode!=='menu'){tx=player.x-VW/2;ty=player.y-VH/2}else{tx=(W*T-VW)/2+Math.sin(S.t*.05)*(W*T-VW)*.45;ty=SKYR*T*.2+(Math.sin(S.t*.031)+1)*.5*Math.max(0,H*T-VH-SKYR*T*.2)}
  tx=Math.max(0,Math.min(W*T-VW,tx));ty=Math.max(0,Math.min(H*T-VH,ty));if(VW>W*T)tx=(W*T-VW)/2;if(VH>H*T)ty=(H*T-VH)/2;

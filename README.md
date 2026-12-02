@@ -50,7 +50,7 @@ Abre `index.html` en el navegador. No necesita instalación.
 
 ## Jugar con amigos (multijugador)
 
-Publicado como Artifact de claude.ai, el juego usa la capacidad `room`: todos los que tienen el juego abierto al mismo tiempo se ven en la misma ciudad, con su nombre, su personaje y su profesión. Pueden saludarse, bailar y usar frases ya escritas (💬). No hay chat libre. Cada dispositivo tiene sus propios vecinos y emergencias; lo compartido son los jugadores. Abierto como archivo local (`index.html`), el juego funciona para un solo jugador.
+Publicado como Artifact de claude.ai, el juego usa la capacidad `room`: todos los que tienen el juego abierto al mismo tiempo se ven en la misma ciudad, con su nombre, su personaje y su profesión. Pueden saludarse, bailar y usar frases ya escritas (💬). No hay chat libre. Las emergencias (ladrones, villanos, heridos, incendios, perritos heridos, ambulancias, camiones de bomberos) y el balón del parque son los mismos para todos. El primer jugador que entra maneja esa parte de la ciudad y la envía a los demás; lo que hace cada niño (atrapar al ladrón, curar, apagar el fuego, llamar al 123, patear el balón) se aplica para todos. Si ese jugador sale, otro toma su lugar solo. Los vecinos de todos los días son propios de cada dispositivo. Abierto como archivo local (`index.html`), el juego funciona para un solo jugador.
 
 ### Guardar el progreso
 
