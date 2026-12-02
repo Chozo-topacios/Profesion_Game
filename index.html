@@ -145,12 +145,20 @@ input[type=text]{font:700 16px Nunito,sans-serif;padding:10px 12px;border-radius
 .sk.off span{filter:grayscale(1);opacity:.3}
 #emo{position:absolute;left:max(10px,env(safe-area-inset-left,0px));top:calc(150px + env(safe-area-inset-top,0px));display:flex;flex-direction:column;gap:8px}
 #emo button{width:48px;height:48px;min-height:48px;padding:0;border-radius:50%;font-size:24px}
+#tut{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(128px + env(safe-area-inset-bottom,0px));width:min(560px,calc(100% - 32px))}
+#tut.dim{visibility:hidden}
+.tutB{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start;background:#fff;border:3px solid var(--sky);border-radius:20px;padding:12px 14px;box-shadow:0 6px 0 rgba(0,0,0,.18)}
+.tutI{font-size:40px;line-height:1}
+#tutT{margin:0;font-weight:800;font-size:17px;line-height:1.3}
+#tutN{color:var(--soft);font-weight:700}
+.tutHi{outline:4px solid var(--taxi);outline-offset:3px;animation:tutp 1s infinite}
+@keyframes tutp{50%{outline-color:#ff7a1a}}
 #phr{position:absolute;left:calc(70px + env(safe-area-inset-left,0px));top:calc(150px + env(safe-area-inset-top,0px));display:grid;gap:6px;background:var(--cream);border:2px solid var(--brick2);border-radius:16px;padding:8px;max-height:60vh;overflow:auto}
 .code{font:800 64px "Baloo 2",Nunito,sans-serif;letter-spacing:.12em;color:var(--brick);margin:8px 0;text-align:center}
 #xfIn{font-size:32px;letter-spacing:.2em;width:180px;text-align:center}
 #phr button{font-size:15px;min-height:40px;padding:6px 12px;text-align:left}
 @media(max-width:760px){.profs{grid-template-columns:repeat(2,minmax(0,1fr))}.charg{grid-template-columns:1fr}.prev{position:static;grid-template-columns:120px 1fr;gap:10px}.prev canvas{max-width:120px}.case{grid-template-columns:1fr}.case canvas{width:120px;height:136px;justify-self:center}.op .opPat{width:min(220px,100%);justify-self:center}}
-@media(max-width:520px){#emo{left:auto;right:max(10px,env(safe-area-inset-right,0px));top:calc(104px + env(safe-area-inset-top,0px));gap:6px}#emo button{width:42px;height:42px;min-height:42px;font-size:20px}#phr{left:auto;right:calc(62px + env(safe-area-inset-right,0px));top:calc(104px + env(safe-area-inset-top,0px))}#mini{width:104px;height:84px}.stats{max-width:calc(100vw - 130px)}#feed{bottom:calc(214px + env(safe-area-inset-bottom,0px))}#feed div:nth-child(n+3){display:none}.pcard{grid-template-columns:1fr;justify-items:center;text-align:center}.pcard span{display:none}#obj{bottom:calc(120px + env(safe-area-inset-bottom,0px));font-size:14px}}
+@media(max-width:520px){#tut{bottom:calc(232px + env(safe-area-inset-bottom,0px))}#tutT{font-size:15px}#emo{left:auto;right:max(10px,env(safe-area-inset-right,0px));top:calc(104px + env(safe-area-inset-top,0px));gap:6px}#emo button{width:42px;height:42px;min-height:42px;font-size:20px}#phr{left:auto;right:calc(62px + env(safe-area-inset-right,0px));top:calc(104px + env(safe-area-inset-top,0px))}#mini{width:104px;height:84px}.stats{max-width:calc(100vw - 130px)}#feed{bottom:calc(214px + env(safe-area-inset-bottom,0px))}#feed div:nth-child(n+3){display:none}.pcard{grid-template-columns:1fr;justify-items:center;text-align:center}.pcard span{display:none}#obj{bottom:calc(120px + env(safe-area-inset-bottom,0px));font-size:14px}}
 @media(prefers-reduced-motion:reduce){#obj.urg,#b123.hot,.toast,.opts button.no{animation:none}}
 </style>
 
@@ -180,6 +188,8 @@ input[type=text]{font:700 16px Nunito,sans-serif;padding:10px 12px;border-radius
     <button id="bOut" aria-label="Alejar">－</button>
     <button id="bSnd" aria-label="Sonido">🔊</button>
   </div>
+
+  <div id="tut" hidden><div class="tutB"><span class="tutI" aria-hidden="true">🐦</span><div><p id="tutT" aria-live="polite"></p><div class="row" style="margin-top:8px;align-items:center"><button class="go" id="tutGo">Siguiente ▶</button><button class="ghost sm" id="tutS" aria-label="Escuchar">🔊</button><button class="ghost sm" id="tutX">Saltar</button><small id="tutN"></small></div></div></div></div>
 
   <div class="veil" id="sProf">
     <div class="sheet">
@@ -1058,7 +1068,9 @@ function renderTray(){const c=WK.cur,tr=$('#opTray');if(!tr||!c||c.done)return;c
  tr.innerHTML=c.tools.map(t=>`<button data-t="${t}" aria-pressed="${WK.sel===t}"${lvl()===1&&t===s[0]?' class="hint"':''}>${t}</button>`).join('');
  tr.querySelectorAll('button').forEach(b=>b.addEventListener('pointerdown',e=>dragStart(e,b.dataset.t,b)))}
 const MODEH={tap:'Ahora toca al paciente',rub:'Ahora frota sobre el paciente: mueve el dedo de un lado a otro',hold:'Ahora mantén el dedo presionado sobre el paciente'};
-function speak(t){if(!S.voice)return;try{const ss=window.speechSynthesis;if(!ss)return;ss.cancel();const u=new SpeechSynthesisUtterance(t.replace(/\p{Extended_Pictographic}|️|‍/gu,''));u.lang='es-ES';const v=ss.getVoices().find(v=>/^es/i.test(v.lang));if(v)u.voice=v;u.rate=.95;ss.speak(u)}catch(e){}}
+function hush(){try{speechSynthesis.cancel()}catch(e){}try{TTS&&TTS.stop&&TTS.stop()}catch(e){}}
+function speak(t){if(!S.voice)return;const txt=t.replace(/\p{Extended_Pictographic}|\uFE0F|\u200D/gu,'').replace(/\s+/g,' ').replace(/\s+([.,!?;:])/g,'$1').trim();if(!txt)return;
+ if(TTS){try{TTS.speak(txt,{language:'es'}).catch(e=>{const c=e&&e.code;if(c&&c!=='busy'&&c!=='rate_limited'){TTS=null;speakLocal(txt)}})}catch(e){TTS=null;speakLocal(txt)}return}speakLocal(txt)}
 function nextCase(){const pool=CASES[S.prof],L=Math.min(3,lvl());if(!WK.deck||!WK.deck.length||WK.deckP!==S.prof||WK.deckL!==L){const all=pool.map((_,i)=>i),cur=all.filter(i=>pool[i].lvl===L),low=all.filter(i=>pool[i].lvl<L);const d=shuffle(cur.concat(shuffle(low).slice(0,L===1?0:3)));if(d.length>1&&d[d.length-1]===WK.lastC)[d[0],d[d.length-1]]=[d[d.length-1],d[0]];WK.deck=d;WK.deckP=S.prof;WK.deckL=L}const i=WK.deck.pop();WK.lastC=i;return i}
 function addClient(){const c=CASES[S.prof][nextCase()],L=randomLook();
  WK.q.push({id:++WK.n,c,look:L,name:pick(NAMES[L.g]),pat:1,step:0,prog:0,cnt:0,tools:shuffle([...new Set(c.s.filter(s=>s[1]!=='pick').map(s=>s[0]))].concat(shuffle(DISTR[S.prof].slice()).slice(0,[2,3,4,4][lvl()-1])))});if(!WK.cur)WK.cur=WK.q[0]}
@@ -1162,18 +1174,18 @@ function start(){
  drawAv();look.acc=look.acc||{};applyGear();$('#emo').hidden=false;
  toast(`¡Apareciste en la ciudad, ${S.name}! Sigue la flecha para llegar a tu trabajo.`,5000);
  setTimeout(()=>toast(`Tu poder especial: ${PROFS[sel].pw}. Toca el mapa o usa las flechas para caminar.`,6000),5200);
- news(`🏙️ ${S.name} llegó a la ciudad`);S.crimeT=Math.min(S.crimeT,18);save();
+ news(`🏙️ ${S.name} llegó a la ciudad`);if(!S.st.tut)setTimeout(tutStart,700);S.crimeT=Math.min(S.crimeT,18);save();
 }
 $('#bBack').onclick=()=>{$('#sChar').hidden=true;$('#sProf').hidden=false};
 $('#bRand').onclick=()=>{const u=look.uni;look=randomLook();look.uni=u;S.name=pick(look.g==='f'?['Sofía','Valentina','Isabella','Mariana','Salomé','Luciana']:['Mateo','Santiago','Samuel','Emiliano','Tomás','Jerónimo']);$('#nm').value=S.name;syncChips();drawPrev()};
 $('#bPlay').onclick=()=>{if(!S.name)S.name='Amigo';start()};
-$('#bExit').onclick=()=>{try{speechSynthesis.cancel()}catch(e){}closeWork()};
-$('#bVoz').onclick=e=>{S.voice=!S.voice;e.currentTarget.textContent=S.voice?'🔊 Voz':'🔇 Voz';if(!S.voice)try{speechSynthesis.cancel()}catch(_){}};
+$('#bExit').onclick=()=>{hush();closeWork()};
+$('#bVoz').onclick=e=>{S.voice=!S.voice;e.currentTarget.textContent=S.voice?'🔊 Voz':'🔇 Voz';if(!S.voice)hush()};
 $('#b123').onclick=()=>{let n=0;for(const i of incidents)if(i.active&&!i.reported&&!i.done&&i.type!=='animal'){report(i,true);n++}if(n){addCoins(5);unlock('llamada');toast('📞 Llamaste al 123. ¡La ayuda va en camino! Avisar también es ayudar.',5000);news(`📞 ${S.name} llamó al 123`)}};
 $('#bWork').onclick=()=>{const d=doorPx(WORK[PROFS[S.prof].bld]);goTo(player,d.x,d.y);tap=d};
 $('#bIn').onclick=()=>{S.zoom=Math.min(2.4,S.zoom+.2);resize()};
 $('#bOut').onclick=()=>{S.zoom=Math.max(.6,S.zoom-.2);resize()};
-$('#bSnd').onclick=e=>{S.sound=!S.sound;e.currentTarget.textContent=S.sound?'🔊':'🔇'};
+$('#bSnd').onclick=e=>{S.sound=!S.sound;S.voice=S.sound;e.currentTarget.textContent=S.sound?'🔊':'🔇';if(!S.voice)hush()};
 function save(){if(!S.prof)return;const d=progData();try{localStorage.setItem('cdp-save',JSON.stringify(d))}catch(e){}cloudQueue(d)}
 function load(){let l=null;try{l=JSON.parse(localStorage.getItem('cdp-save')||'null')}catch(e){}const c=CL.cloud;return c&&(!l||(c.savedAt||0)>(l.savedAt||0))?c:l}
 
@@ -1326,9 +1338,9 @@ const JOKES=['¿Qué le dice un semáforo a otro? ¡No me mires, que me estoy ca
 function meet(p){if(!p.job){copId(p);if(p.kind==='vetnpc')p.job={n:'Veterinaria',e:'🐾',t:'Voy a curar a un perrito herido. ¡Los animales también necesitan doctor!'}}if(p.kind==='vendor')openShop(p.shop);else openTalk(p)}
 function ageTxt(p){const f=p.look.g==='f';return p.age==='niño'?`${f?'Niña':'Niño'} de ${p.years} años`:p.age==='abuelo'?`${f?'Abuela':'Abuelo'} de ${p.years} años`:`${p.years} años`}
 function hearts(){const f=Math.floor(TK.friend);$('#tkH').textContent='Amistad: '+'❤️'.repeat(f)+'🤍'.repeat(5-f)}
-function tkSay(t){$('#tkSay').textContent=t}
+function tkSay(t){$('#tkSay').textContent=t;speak(t)}
 function openTalk(p){
- TK=p;p.offer=false;S.mode='talk';player.path=[];tap=null;
+ TU.talked=true;TK=p;p.offer=false;S.mode='talk';player.path=[];tap=null;
  if(p.kind==='cit'){p.path=[];if(['walk','chat','idle'].includes(p.state)){p.state='idle';p.timer=4}}
  p.dir=player.x<p.x?'l':'r';player.dir=player.x<p.x?'r':'l';
  $('#talk').hidden=false;$('#tkN').textContent=p.name;$('#tkA').textContent=ageTxt(p);$('#tkJ').textContent=`${p.job.e} ${p.job.n}`;$('#tkNow').textContent=p.kind==='cit'?`Ahora: ${p.act||'🚶 Paseando'}`:'';hearts();
@@ -1596,6 +1608,25 @@ function remTick(dt){if(NET.role!=='guest')return;const k=Math.min(1,dt*8);
   const dx=o.tx-o.x,dy=o.ty-o.y;if(Math.hypot(dx,dy)>T*6){o.x=o.tx;o.y=o.ty}else{o.x+=dx*k;o.y+=dy*k}if(o.mv)o.ph+=dt*(o.kind==='rd'?14:10);if(o.bub){o.bub.life-=dt;if(o.bub.life<=0)o.bub=null}}
  for(const v of REM.veh){v.x+=(v.tx-v.x)*k;v.y+=(v.ty-v.y)*k}
  if(REM.ball){ball.x+=(REM.ball[0]-ball.x)*k;ball.y+=(REM.ball[1]-ball.y)*k;ball.z+=(REM.ball[2]-ball.z)*k}}
+/* ---------- tutorial con voz (Copetón, el pajarito de Bogotá) ---------- */
+let TTS=null;
+(async()=>{try{const c=window.claude;if(c&&c.use)TTS=await c.use('tts')}catch(e){TTS=null}})();
+function speakLocal(txt){try{const ss=window.speechSynthesis;if(!ss)return;ss.cancel();const u=new SpeechSynthesisUtterance(txt);u.lang='es-ES';const v=ss.getVoices().find(v=>/^es/i.test(v.lang));if(v)u.voice=v;u.rate=.95;ss.speak(u)}catch(e){}}
+const TU={i:-1,moved:0,lx:0,ly:0,talked:false,hi:null};
+const TUT=[
+ {t:'¡Hola! Soy Copetón, el pajarito de Bogotá 🐦. Te voy a enseñar a jugar. Para caminar, toca el mapa donde quieras ir, o usa las flechas del teclado.',el:null,ok:()=>TU.moved>T*4},
+ {t:'¡Muy bien! ¿Ves la flecha de colores en la pantalla? Te lleva a tu trabajo. Aquí abajo siempre dice qué tienes que hacer.',el:'#obj'},
+ {t:'Los vecinos con un ❗ amarillo necesitan ayuda. ¡Toca a cualquier vecino para hablar con él!',el:null,ok:()=>TU.talked},
+ {t:'Con estos botones saludas 👋, bailas 💃 y les mandas frases a tus amigos 💬.',el:'#emo'},
+ {t:'Recoge las monedas 🪙 que hay en la calle. Con ellas compras ropa, patinetas y mascotas en la Tienda 🛍️.',el:'#hCoins'},
+ {t:'Si alguien está en peligro, toca Llamar 123. ¡Avisar también es ayudar!',el:'#b123'},
+ {t:'En el Álbum 📒 coleccionas calcomanías. ¡Ahora sí, a jugar!',el:'#bAlbum'}];
+function tutStart(){TU.i=-1;TU.moved=0;TU.talked=false;if(player){TU.lx=player.x;TU.ly=player.y}$('#tut').hidden=false;tutNext()}
+function tutHi(sel){if(TU.hi)TU.hi.classList.remove('tutHi');TU.hi=null;if(!sel)return;let e=$(sel);if(!e)return;if(sel==='#hCoins')e=e.parentElement;e.classList.add('tutHi');TU.hi=e}
+function tutNext(){TU.i++;if(TU.i>=TUT.length)return tutEnd();const s=TUT[TU.i];$('#tutT').textContent=s.t;$('#tutN').textContent=`${TU.i+1} de ${TUT.length}`;$('#tutGo').textContent=TU.i===TUT.length-1?'¡A jugar! ▶':'Siguiente ▶';tutHi(s.el);speak(s.t)}
+function tutEnd(){$('#tut').hidden=true;tutHi(null);S.st.tut=1;save()}
+function tutTick(){if(TU.i<0||$('#tut').hidden||!player)return;TU.moved+=Math.hypot(player.x-TU.lx,player.y-TU.ly);TU.lx=player.x;TU.ly=player.y;$('#tut').classList.toggle('dim',S.mode!=='play');const s=TUT[TU.i];if(s&&s.ok&&s.ok())tutNext()}
+$('#tutGo').onclick=tutNext;$('#tutX').onclick=tutEnd;$('#tutS').onclick=()=>{const s=TUT[TU.i];if(s){const v=S.voice;S.voice=true;speak(s.t);S.voice=v}};
 /* ---------- guardar el progreso en la cuenta y pasarlo entre dispositivos ---------- */
 const CL={db:null,uid:null,ok:true,busy:false,pend:null,timer:null,cloud:null,told:false};
 function progData(){return{prof:S.prof,look:S.look,name:S.name,coins:S.coins,stars:S.stars,inv:S.inv,food:S.food,st:S.st,stk:S.stk,learn:S.learn,savedAt:Date.now()}}
@@ -1608,7 +1639,7 @@ function importProg(d){if(!d||typeof d!=='object'||!PROFS[d.prof])return null;co
  const o={prof:d.prof,name:cleanName(d.name),look:cleanLook(d.look),coins:n(d.coins,99999),stars:n(d.stars,99999),inv:{},food:{},st:{cli:0,mis:0,friends:0,cross:0,cp:{}},stk:{},learn:[],savedAt:n(d.savedAt,9e15)};
  if(d.inv&&typeof d.inv==='object')for(const k in ITEMS)if(d.inv[k])o.inv[k]=1;
  if(d.food&&typeof d.food==='object')for(const k in FOOD)if(d.food[k])o.food[k]=n(d.food[k],99);
- const st=d.st&&typeof d.st==='object'?d.st:{};for(const k of ['cli','mis','friends','cross'])o.st[k]=n(st[k],99999);if(st.cp&&typeof st.cp==='object')for(const k in PROFS)if(st.cp[k])o.st.cp[k]=n(st.cp[k],9999);
+ const st=d.st&&typeof d.st==='object'?d.st:{};for(const k of ['cli','mis','friends','cross','tut','hero','time'])o.st[k]=n(st[k],9999999);o.st.facts=Array.isArray(st.facts)?st.facts.filter(x=>/^[a-z]+:\d+$/.test(x)).slice(0,300):[];if(st.cp&&typeof st.cp==='object')for(const k in PROFS)if(st.cp[k])o.st.cp[k]=n(st.cp[k],9999);
  if(d.stk&&typeof d.stk==='object')for(const s of STK)if(d.stk[s[0]])o.stk[s[0]]=1;
  if(Array.isArray(d.learn))o.learn=d.learn.slice(0,40).map(x=>String(x).slice(0,40));
  if(o.look.uni&&o.look.uni!==PROFS[o.prof].uni)o.look.uni=PROFS[o.prof].uni;
@@ -1648,7 +1679,7 @@ function loop(now){
  if(player&&S.mode!=='menu'){tx=player.x-VW/2;ty=player.y-VH/2}else{tx=(W*T-VW)/2+Math.sin(S.t*.05)*(W*T-VW)*.45;ty=SKYR*T*.2+(Math.sin(S.t*.031)+1)*.5*Math.max(0,H*T-VH-SKYR*T*.2)}
  tx=Math.max(0,Math.min(W*T-VW,tx));ty=Math.max(0,Math.min(H*T-VH,ty));if(VW>W*T)tx=(W*T-VW)/2;if(VH>H*T)ty=(H*T-VH)/2;
  cam.x+=(tx-cam.x)*Math.min(1,dt*(player?6:1.5));cam.y+=(ty-cam.y)*Math.min(1,dt*(player?6:1.5));
- netTick(dt);render();hud(dt);
+ netTick(dt);tutTick();render();hud(dt);
  requestAnimationFrame(loop);
 }
 buildMap();bakeGround();buildings.forEach(bakeBuilding);populate();resize();
