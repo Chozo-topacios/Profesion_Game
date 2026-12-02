@@ -11,7 +11,19 @@ Abre `index.html` en el navegador. No necesita instalación.
 3. **Aparecer en la ciudad e ir a trabajar**: apareces en algún lugar y sigues la flecha hasta tu lugar de trabajo. Se camina tocando el mapa, el minimapa o con las flechas / WASD.
 4. **Atender clientes haciendo el trabajo**: cada cliente trae un problema real y el juego muestra y lee en voz alta (🔊) cada paso. El niño hace el procedimiento: arrastra la herramienta correcta al paciente y toca, frota o mantiene presionado (por ejemplo: guantes → champú → enjuagar → peinar). Al final aparece un dato curioso. Los casos salen de un mazo barajado: no se repite ninguno hasta que salen todos. Con 6 clientes se gana un certificado.
 
+### Niveles: cada vez más difícil
+
+| Nivel | Se alcanza con | Qué cambia |
+|---|---|---|
+| 1. Aprendiz | 0 clientes | La herramienta correcta brilla. Casos sencillos de 2 a 4 pasos. |
+| 2. Asistente | 5 clientes | Casos nuevos más largos con una pregunta de diagnóstico (¿qué tiene el paciente?). Más herramientas para escoger. |
+| 3. Profesional | 12 clientes | Casos avanzados (cirugías, rescates, investigaciones, multiplicaciones). La instrucción ya no muestra el dibujo de la herramienta: hay que saber cuál es. |
+| 4. Experto | 20 clientes | Los clientes tienen menos paciencia. |
+
 ## La ciudad está viva
+
+- Los vecinos tienen rutina: los niños van al colegio en la mañana, los adultos van a trabajar, cuando les da hambre compran en los carritos o en la panadería, hacen mercado y llevan las bolsas a su casa, visitan amigos, pasean en el parque y de noche se van a dormir. Pregúntales "¿Qué estás haciendo?".
+- Tú también tienes tu casa 🏠 (marcada en amarillo en el minimapa), energía ⚡ y comida 🍽️. Compra comida, come en casa, báñate, cámbiate de ropa en el armario y duerme hasta el otro día.
 
 - Vecinos con nombre, edad (niños, adultos y abuelos con bastón), casa y oficio (cartera, arquitecto, mecánica, programador…). Tócalos para hablar: saludar, preguntar en qué trabajan, pedir un chiste, regalarles comida o ayudarles.
 - Misiones de los vecinos con ❗: llevar pan, medicina, paquetes o cartas, buscar un gatico perdido, traer una flor del parque.
