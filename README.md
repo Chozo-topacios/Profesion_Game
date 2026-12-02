@@ -6,7 +6,7 @@ Abre `index.html` en el navegador. No necesita instalación.
 
 ## Pasos del juego
 
-1. **Elegir la profesión que más te gusta**: Veterinaria, Medicina, Policía, Bomberos, Panadería o Docencia.
+1. **Elegir la profesión que más te gusta**: Veterinaria, Medicina, Policía, Bomberos, Panadería, Docencia, Cocina (chef) o Mecánica.
 2. **Crear tu personaje**: nombre, género, forma de la cara, tono de piel, peinado, color de pelo y ropa (uniforme de trabajo, camiseta o vestido).
 3. **Aparecer en la ciudad e ir a trabajar**: apareces en algún lugar y sigues la flecha hasta tu lugar de trabajo. Se camina tocando el mapa, el minimapa o con las flechas / WASD.
 4. **Atender clientes haciendo el trabajo**: cada cliente trae un problema real y el juego muestra y lee en voz alta (🔊) cada paso. El niño hace el procedimiento: arrastra la herramienta correcta al paciente y toca, frota o mantiene presionado (por ejemplo: guantes → champú → enjuagar → peinar). Al final aparece un dato curioso. Los casos salen de un mazo barajado: no se repite ninguno hasta que salen todos. Con 6 clientes se gana un certificado.
@@ -19,6 +19,21 @@ Abre `index.html` en el navegador. No necesita instalación.
 | 2. Asistente | 5 clientes | Casos nuevos más largos con una pregunta de diagnóstico (¿qué tiene el paciente?). Más herramientas para escoger. |
 | 3. Profesional | 12 clientes | Casos avanzados (cirugías, rescates, investigaciones, multiplicaciones). La instrucción ya no muestra el dibujo de la herramienta: hay que saber cuál es. |
 | 4. Experto | 20 clientes | Los clientes tienen menos paciencia. |
+
+## Ayudas para los más pequeños
+
+- **Tutorial con voz:** la primera vez, Copetón (el pajarito de Bogotá) explica en 7 pasos cómo caminar, seguir la flecha, hablar con vecinos, usar los botones, recoger monedas, llamar al 123 y usar el álbum.
+- **Voz de Claude:** las instrucciones del trabajo, el tutorial y lo que dicen los vecinos se leen en voz alta con la voz de Claude (si no está disponible, se usa la del dispositivo). El botón 🔊 la apaga.
+- **Interiores:** el trabajo y la casa muestran el lugar por dentro (clínica, hospital, estación, garaje de bomberos, panadería con horno, salón con tablero, cocina, taller y casa).
+- **Resumen para papás y profesores (📒 Álbum → 📊 Resumen):** tiempo jugado, clientes, misiones, emergencias, amigos, cruces seguros, nivel por profesión, oficios que conoció y los datos curiosos que aprendió.
+
+## Más Bogotá
+
+- Días de la semana: entre semana los niños van al colegio y los adultos al trabajo; el fin de semana hay más gente en el parque.
+- **Domingo de ciclovía** (7:00 a 14:00): la Carrera 50 se cierra a los carros y se llena de bicicletas.
+- **TransMilenio:** buses rojos articulados y una estación en la Carrera 55.
+- **Monserrate** con su iglesia y su teleférico en los cerros.
+- **Plaza de mercado** con puestos de frutas y un vendedor de mango, banano, fresas y aguacate.
 
 ## La ciudad está viva
 
