@@ -47,3 +47,7 @@ Abre `index.html` en el navegador. No necesita instalación.
 
 - `index.html`: el juego completo (HTML, CSS y JavaScript sin dependencias).
 - `game.html`: el mismo contenido sin el encabezado `<!doctype>`, para publicarlo como Artifact.
+
+## Jugar con amigos (multijugador)
+
+Publicado como Artifact de claude.ai, el juego usa la capacidad `room`: todos los que tienen el juego abierto al mismo tiempo se ven en la misma ciudad, con su nombre, su personaje y su profesión. Pueden saludarse, bailar y usar frases ya escritas (💬). No hay chat libre. Cada dispositivo tiene sus propios vecinos y emergencias; lo compartido son los jugadores. Abierto como archivo local (`index.html`), el juego funciona para un solo jugador.
