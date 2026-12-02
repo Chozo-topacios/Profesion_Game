@@ -6,7 +6,9 @@ Abre `index.html` en el navegador. No necesita instalación.
 
 ## Pasos del juego
 
-1. **Elegir la profesión que más te gusta**: Veterinaria, Medicina, Policía, Bomberos, Panadería, Docencia, Cocina (chef), Odontología, Ingeniería o Mecánica.
+1. **Elegir la profesión que más te gusta**: Veterinaria, Medicina, Policía, Bomberos, Panadería, Docencia, Cocina (chef), Aviación (piloto), Música, Arquitectura, Marketing (publicista), Odontología, Ingeniería o Mecánica (14 profesiones).
+
+   **Cambiar de profesión sin perder el avance:** en **📒 Álbum → 🔄 Cambiar de profesión**, o al abrir el juego eligiendo otra tarjeta. El personaje, las monedas, la ropa, las calcomanías y el nivel de cada profesión se conservan. Cada tarjeta muestra el nivel que llevas en esa profesión. Para empezar de cero está **➕ Crear un personaje nuevo** (pide confirmación).
 2. **Crear tu personaje**: nombre, género, forma de la cara, tono de piel, peinado, color de pelo y ropa (uniforme de trabajo, camiseta o vestido).
 3. **Aparecer en la ciudad e ir a trabajar**: apareces en algún lugar y sigues la flecha hasta tu lugar de trabajo. Se camina tocando el mapa, el minimapa o con las flechas / WASD.
 4. **Atender clientes haciendo el trabajo**: cada cliente trae un problema real y el juego muestra y lee en voz alta (🔊) cada paso. El niño hace el procedimiento: arrastra la herramienta correcta al paciente y toca, frota o mantiene presionado (por ejemplo: guantes → champú → enjuagar → peinar). Al final aparece un dato curioso. Los casos salen de un mazo barajado: no se repite ninguno hasta que salen todos. Con 6 clientes se gana un certificado.
