@@ -146,6 +146,8 @@ input[type=text]{font:700 16px Nunito,sans-serif;padding:10px 12px;border-radius
 #emo{position:absolute;left:max(10px,env(safe-area-inset-left,0px));top:calc(150px + env(safe-area-inset-top,0px));display:flex;flex-direction:column;gap:8px}
 #emo button{width:48px;height:48px;min-height:48px;padding:0;border-radius:50%;font-size:24px}
 #phr{position:absolute;left:calc(70px + env(safe-area-inset-left,0px));top:calc(150px + env(safe-area-inset-top,0px));display:grid;gap:6px;background:var(--cream);border:2px solid var(--brick2);border-radius:16px;padding:8px;max-height:60vh;overflow:auto}
+.code{font:800 64px "Baloo 2",Nunito,sans-serif;letter-spacing:.12em;color:var(--brick);margin:8px 0;text-align:center}
+#xfIn{font-size:32px;letter-spacing:.2em;width:180px;text-align:center}
 #phr button{font-size:15px;min-height:40px;padding:6px 12px;text-align:left}
 @media(max-width:760px){.profs{grid-template-columns:repeat(2,minmax(0,1fr))}.charg{grid-template-columns:1fr}.prev{position:static;grid-template-columns:120px 1fr;gap:10px}.prev canvas{max-width:120px}.case{grid-template-columns:1fr}.case canvas{width:120px;height:136px;justify-self:center}.op .opPat{width:min(220px,100%);justify-self:center}}
 @media(max-width:520px){#emo{left:auto;right:max(10px,env(safe-area-inset-right,0px));top:calc(104px + env(safe-area-inset-top,0px));gap:6px}#emo button{width:42px;height:42px;min-height:42px;font-size:20px}#phr{left:auto;right:calc(62px + env(safe-area-inset-right,0px));top:calc(104px + env(safe-area-inset-top,0px))}#mini{width:104px;height:84px}.stats{max-width:calc(100vw - 130px)}#feed{bottom:calc(214px + env(safe-area-inset-bottom,0px))}#feed div:nth-child(n+3){display:none}.pcard{grid-template-columns:1fr;justify-items:center;text-align:center}.pcard span{display:none}#obj{bottom:calc(120px + env(safe-area-inset-bottom,0px));font-size:14px}}
@@ -251,10 +253,11 @@ input[type=text]{font:700 16px Nunito,sans-serif;padding:10px 12px;border-radius
 
   <div class="veil" id="album" hidden>
     <div class="sheet small">
-      <div class="wtop"><div><h2>📒 Álbum de calcomanías</h2><p id="alS"></p></div><button class="ghost" id="alX">Cerrar</button></div>
+      <div class="wtop"><div><h2>📒 Álbum de calcomanías</h2><p id="alS"></p></div><div class="row" style="margin:0"><button class="ghost" id="bSend">📲 Pasar mi progreso</button><button class="ghost" id="alX">Cerrar</button></div></div>
       <div class="stkg" id="alG"></div>
     </div>
   </div>
+  <div class="veil" id="xfer" hidden><div class="sheet small" id="xfB"></div></div>
 </div>
 
 <script>
@@ -1123,7 +1126,8 @@ let sel='vet',look=randomLook('f');
 function profCards(){
  $('#profs').innerHTML=Object.entries(PROFS).map(([k,p])=>`<button class="pcard" data-k="${k}" style="border-color:${p.col}33"><canvas width="128" height="152" style="background:${p.col}"></canvas><div><b>${p.n}</b><span>${p.d}</span></div></button>`).join('');
  document.querySelectorAll('.pcard').forEach((b,i)=>{const k=b.dataset.k,L=randomLook(i%2?'m':'f');L.uni=PROFS[k].uni;drawPerson(b.querySelector('canvas').getContext('2d'),64,146,4.4,L,{dir:'d'});b.onclick=()=>{sel=k;sfx('coin');look.uni=PROFS[k].uni;showChar()}});
- const sv=load();if(sv&&sv.prof){$('#cont').innerHTML='<button class="go" id="bCont"></button>';$('#bCont').textContent=`▶ Continuar como ${sv.name} (${PROFS[sv.prof].n})`;$('#bCont').onclick=()=>{S.coins=sv.coins||0;S.stars=sv.stars||0;S.name=sv.name;look=sv.look;look.acc=look.acc||{};for(const k of ['inv','food','st','stk','learn'])if(sv[k])S[k]=sv[k];sel=sv.prof;start()}}
+ const sv=load();$('#cont').innerHTML='';if(sv&&sv.prof){$('#cont').innerHTML='<button class="go" id="bCont"></button>';$('#bCont').textContent=`▶ Continuar como ${sv.name} (${PROFS[sv.prof].n})`;$('#bCont').onclick=()=>{S.coins=sv.coins||0;S.stars=sv.stars||0;S.name=sv.name;look=sv.look;look.acc=look.acc||{};for(const k of ['inv','food','st','stk','learn'])if(sv[k])S[k]=sv[k];sel=sv.prof;start()}}
+ const rb=document.createElement('button');rb.className='ghost';rb.style.marginLeft='8px';rb.textContent='📲 Traer mi progreso de otro dispositivo';rb.onclick=recvProg;$('#cont').append(rb);
 }
 const OPTS=[
  ['g','Género',[['f','Chica'],['m','Chico']]],
@@ -1166,8 +1170,8 @@ $('#bWork').onclick=()=>{const d=doorPx(WORK[PROFS[S.prof].bld]);goTo(player,d.x
 $('#bIn').onclick=()=>{S.zoom=Math.min(2.4,S.zoom+.2);resize()};
 $('#bOut').onclick=()=>{S.zoom=Math.max(.6,S.zoom-.2);resize()};
 $('#bSnd').onclick=e=>{S.sound=!S.sound;e.currentTarget.textContent=S.sound?'🔊':'🔇'};
-function save(){try{if(S.prof)localStorage.setItem('cdp-save',JSON.stringify({prof:S.prof,look:S.look,name:S.name,coins:S.coins,stars:S.stars,inv:S.inv,food:S.food,st:S.st,stk:S.stk,learn:S.learn}))}catch(e){}}
-function load(){try{return JSON.parse(localStorage.getItem('cdp-save')||'null')}catch(e){return null}}
+function save(){if(!S.prof)return;const d=progData();try{localStorage.setItem('cdp-save',JSON.stringify(d))}catch(e){}cloudQueue(d)}
+function load(){let l=null;try{l=JSON.parse(localStorage.getItem('cdp-save')||'null')}catch(e){}const c=CL.cloud;return c&&(!l||(c.savedAt||0)>(l.savedAt||0))?c:l}
 
 /* ---------- entrada ---------- */
 const keys={};
@@ -1420,6 +1424,7 @@ function drawRain(cw,ch){const a=Math.min(1,S.rain/3);ctx.fillStyle=`rgba(70,90,
 
 $('#tkX').onclick=closeTalk;$('#shX').onclick=closeShop;
 $('#alX').onclick=()=>{$('#album').hidden=true;S.mode='play'};
+$('#bSend').onclick=()=>sendProg();
 $('#bAlbum').onclick=()=>{if(S.mode==='play')openAlbum()};
 document.querySelectorAll('#emo button').forEach(b=>b.onclick=()=>emote(b.dataset.e));
 
@@ -1489,7 +1494,7 @@ const HEX=/^#[0-9a-fA-F]{6}$/;
 const oneOf=(v,a,d)=>a.includes(v)?v:d;
 function cleanLook(l){l=l&&typeof l==='object'?l:{};const A=l.acc&&typeof l.acc==='object'?l.acc:{},acc={};
  const h=oneOf(A.head,['gorra','vueltiao','corona'],0),f=oneOf(A.face,['gafas'],0),b=oneOf(A.back,['mochila'],0),hd=oneOf(A.hand,['globo'],0),r=oneOf(A.ride,['patineta','bici'],0);
- if(h)acc.head=h;if(f)acc.face=f;if(b)acc.back=b;if(hd)acc.hand=hd;if(r)acc.ride=r;
+ if(h)acc.head=h;if(f)acc.face=f;if(b)acc.back=b;if(hd)acc.hand=hd;if(r)acc.ride=r;const pt=oneOf(A.pet,['perro','gato','conejo'],0);if(pt)acc.pet=pt;
  return{g:l.g==='m'?'m':'f',skin:HEX.test(l.skin)?l.skin:'#e8b48f',hair:oneOf(l.hair,['corto','largo','rizado','cola','rapado'],'corto'),hairC:HEX.test(l.hairC)?l.hairC:'#2a1a12',face:oneOf(l.face,['round','oval','square'],'round'),shirt:HEX.test(l.shirt)?l.shirt:'#3d8fd6',pants:HEX.test(l.pants)?l.pants:'#2d3b55',cloth:l.cloth==='vestido'?'vestido':'casual',uni:oneOf(l.uni,Object.values(PROFS).map(p=>p.uni),null),acc}}
 const cleanName=n=>String(n||'').replace(/[\u0000-\u001f\u007f-\u009f​-‏‪-‮⁦-⁩]/g,'').trim().slice(0,14)||'Amigo';
 const num=(v,d)=>Number.isFinite(+v)?Math.max(0,Math.min(W*T,+v)):d;
@@ -1519,6 +1524,49 @@ function togglePhr(){const p=$('#phr');p.hidden=!p.hidden}
 $('#phr').innerHTML=PHR.slice(0,9).map((t,i)=>`<button data-i="${i}">${t}</button>`).join('');
 $('#phr').querySelectorAll('button').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(player&&S.mode==='play'){say(player,PHR[i],3);netSay(i)}$('#phr').hidden=true});
 $('#bPhr').onclick=togglePhr;
+/* ---------- guardar el progreso en la cuenta y pasarlo entre dispositivos ---------- */
+const CL={db:null,uid:null,ok:true,busy:false,pend:null,timer:null,cloud:null,told:false};
+function progData(){return{prof:S.prof,look:S.look,name:S.name,coins:S.coins,stars:S.stars,inv:S.inv,food:S.food,st:S.st,stk:S.stk,learn:S.learn,savedAt:Date.now()}}
+function cloudQueue(d){if(!CL.db||!CL.uid||!CL.ok)return;CL.pend=d;clearTimeout(CL.timer);CL.timer=setTimeout(cloudFlush,2500)}
+async function cloudFlush(){if(CL.busy||!CL.pend||!CL.db)return;const d=CL.pend;CL.pend=null;CL.busy=true;
+ try{await CL.db.doc('data/users/'+CL.uid+'/progreso').set(JSON.parse(JSON.stringify(d)));if(!CL.told&&player){CL.told=true;toast('☁️ Tu progreso se guarda en tu cuenta: sigue jugando en otro celular o PC.',5000)}}
+ catch(e){if(e&&e.code==='invalid_argument')CL.ok=false}
+ finally{CL.busy=false;if(CL.pend&&CL.ok)CL.timer=setTimeout(cloudFlush,2500)}}
+function importProg(d){if(!d||typeof d!=='object'||!PROFS[d.prof])return null;const n=(v,m)=>Math.max(0,Math.min(m,Math.floor(+v)||0));
+ const o={prof:d.prof,name:cleanName(d.name),look:cleanLook(d.look),coins:n(d.coins,99999),stars:n(d.stars,99999),inv:{},food:{},st:{cli:0,mis:0,friends:0,cross:0,cp:{}},stk:{},learn:[],savedAt:n(d.savedAt,9e15)};
+ if(d.inv&&typeof d.inv==='object')for(const k in ITEMS)if(d.inv[k])o.inv[k]=1;
+ if(d.food&&typeof d.food==='object')for(const k in FOOD)if(d.food[k])o.food[k]=n(d.food[k],99);
+ const st=d.st&&typeof d.st==='object'?d.st:{};for(const k of ['cli','mis','friends','cross'])o.st[k]=n(st[k],99999);if(st.cp&&typeof st.cp==='object')for(const k in PROFS)if(st.cp[k])o.st.cp[k]=n(st.cp[k],9999);
+ if(d.stk&&typeof d.stk==='object')for(const s of STK)if(d.stk[s[0]])o.stk[s[0]]=1;
+ if(Array.isArray(d.learn))o.learn=d.learn.slice(0,40).map(x=>String(x).slice(0,40));
+ if(o.look.uni&&o.look.uni!==PROFS[o.prof].uni)o.look.uni=PROFS[o.prof].uni;
+ return o}
+(async()=>{try{const c=window.claude;if(!c||!c.use)return;const [u,d]=await Promise.all([c.use('user'),c.use('db')]);if(!u||!d)return;const id=await u.id();if(!id)return;CL.db=d;CL.uid=id;
+ const snap=await d.doc('data/users/'+id+'/progreso').get();
+ if(snap.exists){const cd=importProg(snap.data());const loc=load();if(cd&&(!loc||(cd.savedAt||0)>(loc.savedAt||0))){CL.cloud=cd;if(S.mode==='menu')profCards();else if(S.prof)toast('☁️ En tu cuenta hay un progreso más nuevo. Recarga la página para usarlo.',6000)}}
+ else if(S.prof)save();
+}catch(e){}})();
+addEventListener('visibilitychange',()=>{if(document.hidden&&S.prof&&player){save();clearTimeout(CL.timer);cloudFlush()}});
+let XF=null;
+function xferOpen(html){$('#xfer').hidden=false;$('#xfB').innerHTML=html;$('#xfX').onclick=xferClose}
+function xferClose(){$('#xfer').hidden=true;if(XF&&XF.r)XF.r.leave().catch(()=>{});XF=null}
+async function sendProg(){
+ if(!ROOM){xferOpen('<h2>📲 Pasar mi progreso</h2><p>Para pasar el progreso, abre el juego desde claude.ai con tu sesión iniciada en los dos dispositivos.</p><div class="row"><button class="ghost" id="xfX">Cerrar</button></div>');return}
+ save();const code=String(1000+Math.floor(R()*9000)),d=progData();if(JSON.stringify(d).length>3600)d.learn=d.learn.slice(0,8);
+ xferOpen(`<h2>📲 Pasar mi progreso</h2><p>En el otro celular o PC abre el juego, toca <b>Traer mi progreso</b> y escribe este código:</p><p class="code">${code}</p><p id="xfS" aria-live="polite">Esperando al otro dispositivo…</p><div class="row"><button class="ghost" id="xfX">Cerrar</button></div>`);
+ try{const r=await ROOM.join('pasar-'+code);XF={r,code};await r.presence({prog:d});
+  r.onPeers(ch=>{for(const p of ch.peers){if(p.sameTab)continue;if(p.presence&&p.presence.got===code){const s=$('#xfS');if(s)s.textContent='✅ ¡Listo! Tu progreso pasó al otro dispositivo.';sfx('ok')}}},()=>{})}
+ catch(e){const s=$('#xfS');if(s)s.textContent='No se pudo conectar. Cierra e intenta otra vez.'}}
+function recvProg(){
+ if(!ROOM){xferOpen('<h2>📲 Traer mi progreso</h2><p>Para traer el progreso, abre el juego desde claude.ai con tu sesión iniciada en los dos dispositivos.</p><div class="row"><button class="ghost" id="xfX">Cerrar</button></div>');return}
+ xferOpen('<h2>📲 Traer mi progreso</h2><p>En el otro dispositivo, abre el <b>Álbum 📒</b> y toca <b>Pasar mi progreso</b>. Escribe aquí el código de 4 números que aparece:</p><input type="text" id="xfIn" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="Código"><div class="row"><button class="go" id="xfGo">Traer</button><button class="ghost" id="xfX">Cerrar</button></div><p id="xfS" aria-live="polite"></p>');
+ $('#xfGo').onclick=async()=>{const code=$('#xfIn').value.trim(),st=$('#xfS');if(!/^\d{4}$/.test(code)){st.textContent='Escribe los 4 números.';return}st.textContent='Buscando…';
+  try{if(XF&&XF.r)await XF.r.leave().catch(()=>{});const r=await ROOM.join('pasar-'+code);XF={r,code};let done=false;
+   const to=setTimeout(()=>{if(!done)st.textContent='No encontré ese código. Revisa que el otro dispositivo lo esté mostrando.'},10000);
+   r.onPeers(ch=>{if(done)return;for(const p of ch.peers){if(p.sameTab)continue;const d=p.presence&&p.presence.prog;if(!d)continue;done=true;clearTimeout(to);const o=importProg(d);
+     if(!o){st.textContent='Ese progreso no se pudo leer.';return}o.savedAt=Date.now();try{localStorage.setItem('cdp-save',JSON.stringify(o))}catch(e){}CL.cloud=o;
+     r.presence({got:code}).catch(()=>{});st.textContent=`✅ ¡Listo! Ya tienes el progreso de ${o.name}.`;sfx('ok');setTimeout(()=>{xferClose();profCards()},1800);return}},()=>{})}
+  catch(e){st.textContent='No se pudo conectar. Intenta otra vez.'}}}
 /* ---------- bucle ---------- */
 let last=performance.now();
 function loop(now){

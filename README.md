@@ -51,3 +51,8 @@ Abre `index.html` en el navegador. No necesita instalación.
 ## Jugar con amigos (multijugador)
 
 Publicado como Artifact de claude.ai, el juego usa la capacidad `room`: todos los que tienen el juego abierto al mismo tiempo se ven en la misma ciudad, con su nombre, su personaje y su profesión. Pueden saludarse, bailar y usar frases ya escritas (💬). No hay chat libre. Cada dispositivo tiene sus propios vecinos y emergencias; lo compartido son los jugadores. Abierto como archivo local (`index.html`), el juego funciona para un solo jugador.
+
+### Guardar el progreso
+
+- El dueño del juego y quienes tengan permiso de editar: el progreso (monedas, nivel, calcomanías, ropa) se guarda solo en su cuenta, en un espacio privado (`data/users/<id>/progreso`), y continúa en cualquier celular o PC.
+- Quienes tengan permiso de ver: claude.ai no les deja guardar datos en la cuenta, así que el progreso queda en el dispositivo. Para pasarlo a otro dispositivo, abren el juego en los dos: en el que tiene el progreso van a **Álbum → Pasar mi progreso** y aparece un código de 4 números; en el otro tocan **Traer mi progreso** en la primera pantalla y lo escriben.
