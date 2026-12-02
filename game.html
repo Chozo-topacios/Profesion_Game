@@ -26,9 +26,9 @@ button:focus-visible{outline:3px solid var(--taxi);outline-offset:2px}
 .sheet{background:var(--cream);border-radius:24px;width:min(940px,100%);padding:clamp(18px,3vw,30px);box-shadow:0 10px 0 var(--brick2);border:3px solid var(--brick2);max-height:100%;overflow:auto}
 .sheet h1{font-size:clamp(34px,5vw,50px);color:var(--brick)}
 .step{font-weight:800;color:var(--soft);margin:4px 0 16px}
-.profs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.profs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
 #wRoom,#hmRoom{display:block;width:100%;height:auto;border-radius:16px;margin:10px 0 4px}
-.pcard{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:center;text-align:left;padding:10px 12px;border:3px solid transparent;background:#fff;border-radius:18px}
+.pcard{display:grid;grid-template-columns:1fr;justify-items:center;text-align:center;gap:8px;align-content:start;padding:12px 10px;border:3px solid transparent;background:#fff;border-radius:18px}
 .pcard canvas{width:64px;height:76px;border-radius:12px}
 .pcard b{font:800 20px "Baloo 2",Nunito,sans-serif;display:block;line-height:1.1}
 .pcard span{font-size:14px;color:var(--soft);font-weight:600;display:block}
@@ -170,7 +170,7 @@ input[type=text]{font:700 16px Nunito,sans-serif;padding:10px 12px;border-radius
 .code{font:800 64px "Baloo 2",Nunito,sans-serif;letter-spacing:.12em;color:var(--brick);margin:8px 0;text-align:center}
 #xfIn{font-size:32px;letter-spacing:.2em;width:180px;text-align:center}
 #phr button{font-size:15px;min-height:40px;padding:6px 12px;text-align:left}
-@media(max-width:760px){.profs{grid-template-columns:repeat(2,minmax(0,1fr))}.charg{grid-template-columns:1fr}.prev{position:static;grid-template-columns:120px 1fr;gap:10px}.prev canvas{max-width:120px}.case{grid-template-columns:1fr}.case canvas{width:120px;height:136px;justify-self:center}.op .opPat{width:min(220px,100%);justify-self:center}}
+@media(max-width:760px){.profs{grid-template-columns:repeat(2,minmax(0,1fr))}.pcard{grid-template-columns:auto 1fr;justify-items:start;text-align:left;align-items:center}.charg{grid-template-columns:1fr}.prev{position:static;grid-template-columns:120px 1fr;gap:10px}.prev canvas{max-width:120px}.case{grid-template-columns:1fr}.case canvas{width:120px;height:136px;justify-self:center}.op .opPat{width:min(220px,100%);justify-self:center}}
 @media(max-width:520px){#tut{bottom:calc(232px + env(safe-area-inset-bottom,0px))}#tutT{font-size:15px}#emo{left:auto;right:max(10px,env(safe-area-inset-right,0px));top:calc(104px + env(safe-area-inset-top,0px));gap:6px}#emo button{width:42px;height:42px;min-height:42px;font-size:20px}#phr{left:auto;right:calc(62px + env(safe-area-inset-right,0px));top:calc(104px + env(safe-area-inset-top,0px))}#mini{width:104px;height:84px}.stats{max-width:calc(100vw - 130px)}#feed{bottom:calc(214px + env(safe-area-inset-bottom,0px))}#feed div:nth-child(n+3){display:none}.pcard{grid-template-columns:1fr;justify-items:center;text-align:center}.pcard span{display:none}#obj{bottom:calc(120px + env(safe-area-inset-bottom,0px));font-size:14px}}
 @media(prefers-reduced-motion:reduce){#obj.urg,#b123.hot,.toast,.opts button.no{animation:none}}
 </style>
@@ -322,9 +322,11 @@ const PROFS={
  bake:{n:'Panadería',nm:['Panadero','Panadera'],bld:'bakery',uni:'baker',col:'#d97a10',d:'Hornea el pan de cada mañana',pw:'Atiende pedidos',rel:null},
  teach:{n:'Docencia',nm:['Profesor','Profesora'],bld:'school',uni:'teacher',col:'#3b6fd1',d:'Enseña y acompaña a los niños',pw:'Resuelve preguntas',rel:null},
  chef:{n:'Cocina',nm:['Chef','Chef'],bld:'restaurant',uni:'chef',col:'#e63946',d:'Prepara comida deliciosa',pw:'Cocina platos colombianos',rel:null},
+ dent:{n:'Odontología',nm:['Odontólogo','Odontóloga'],bld:'dentist',uni:'dent',col:'#2ec4b6',d:'Cuida los dientes y las sonrisas',pw:'Cuida sonrisas',rel:null},
+ eng:{n:'Ingeniería',nm:['Ingeniero','Ingeniera'],bld:'engineer',uni:'eng',col:'#f4a20d',d:'Construye puentes, casas y calles',pw:'Construye la ciudad',rel:null},
  mech:{n:'Mecánica',nm:['Mecánico','Mecánica'],bld:'garage',uni:'mech',col:'#457b9d',d:'Arregla carros y bicicletas',pw:'Arregla carros',rel:null},
 };
-const BLDS={restaurant:['Restaurante','🍽️','#e63946'],garage:['Taller','🔧','#457b9d'],shop:['Tienda','🛍️','#9b5de5'],vet:['Veterinaria','🐾','#2f9e6e'],bakery:['Panadería','🥖','#d97a10'],hospital:['Hospital','🏥','#d8343a'],school:['Colegio','📚','#3b6fd1'],police:['Policía','🚓','#1f4fa0'],fire:['Bomberos','🚒','#c62828']};
+const BLDS={dentist:['Odontología','🦷','#2ec4b6'],engineer:['Ingeniería','🏗️','#f4a20d'],restaurant:['Restaurante','🍽️','#e63946'],garage:['Taller','🔧','#457b9d'],shop:['Tienda','🛍️','#9b5de5'],vet:['Veterinaria','🐾','#2f9e6e'],bakery:['Panadería','🥖','#d97a10'],hospital:['Hospital','🏥','#d8343a'],school:['Colegio','📚','#3b6fd1'],police:['Policía','🚓','#1f4fa0'],fire:['Bomberos','🚒','#c62828']};
 const C=(e,t,o,f)=>({e,t,o,f});
 const CASES={
 vet:[
@@ -423,7 +425,8 @@ function buildMap(){
  work('restaurant',8,38,6,3,2);work('garage',14,38,6,3,2);lot(7,20,42,43);for(let x=7;x<=20;x++)if(okTree(x,44)&&rr()<.4)tree(x,44);
  work('police',26,38,6,3,3);work('fire',33,38,6,3,3);
  lot(25,38,42,43);
- for(const y of [38,42])for(let x=43;x<=54;x+=2)addB(x,y,2,2,2,'house');
+ for(let x=43;x<=54;x+=2)addB(x,38,2,2,2,'house');
+ work('dentist',43,42,6,2,2);work('engineer',49,42,6,2,2);
  // bordes y avenida arbolada
  for(let y=SKYR;y<H;y++)for(const x of [0,1,2,59,60,61])if(okTree(x,y)&&rr()<.3)tree(x,y);
  for(let x=0;x<W;x++){if(okTree(x,7)&&rr()<.35)tree(x,7);if(okTree(x,49)&&rr()<.3)tree(x,49)}
@@ -483,7 +486,7 @@ function astar(sx,sy,tx,ty,mode){
 /* ---------- dibujo de personas ---------- */
 function rrect(c,x,y,w,h,r){c.beginPath();c.roundRect(x,y,w,h,r);c.fill()}
 function circ(c,x,y,r){c.beginPath();c.arc(x,y,r,0,7);c.fill()}
-const UNI={chef:['#ffffff','#2b2b2b'],mech:['#3d6fb6','#3d6fb6'],vet:['#27a27b','#1f8a67'],doctor:['#f4f6f8',null],police:['#24427c','#1b2f57'],fire:['#c62828','#8f1d1d'],baker:['#ffffff','#5a5a5a'],teacher:['#6d4fa0',null],thief:['#222','#333'],villain:['#2b2735','#1d1a24'],medic:['#f08a24','#2d3b55']};
+const UNI={dent:['#7fd1c7','#5fb8ad'],eng:['#f08a24','#2d3b55'],chef:['#ffffff','#2b2b2b'],mech:['#3d6fb6','#3d6fb6'],vet:['#27a27b','#1f8a67'],doctor:['#f4f6f8',null],police:['#24427c','#1b2f57'],fire:['#c62828','#8f1d1d'],baker:['#ffffff','#5a5a5a'],teacher:['#6d4fa0',null],thief:['#222','#333'],villain:['#2b2735','#1d1a24'],medic:['#f08a24','#2d3b55']};
 function headPath(c,f,hy){c.beginPath();if(f==='oval')c.ellipse(0,hy,5.4,6.9,0,0,7);else if(f==='square')c.roundRect(-6.1,hy-6.3,12.2,12.4,3.2);else c.arc(0,hy,6.4,0,7)}
 function drawPerson(c,x,y,s,L,o={}){
  c.save();c.translate(x,y);c.scale(s,s);
@@ -507,6 +510,8 @@ function drawPerson(c,x,y,s,L,o={}){
  if(U==='doctor'){c.fillStyle='#4a90d9';c.beginPath();c.moveTo(-2.5,-19.6);c.lineTo(2.5,-19.6);c.lineTo(0,-15);c.fill();c.strokeStyle='#555';c.lineWidth=.9;c.beginPath();c.arc(0,-16,3.4,.2,Math.PI-.2);c.stroke();c.fillStyle='#888';circ(c,2.4,-12.8,1)}
  if(U==='police'){c.fillStyle='#d4ff3a';c.fillRect(-5.6,-14.5,11.2,1.6);c.fillStyle='#f4c20d';circ(c,-2.6,-17,1.2)}
  if(U==='fire'){c.fillStyle='#f4e04d';c.fillRect(-5.6,-13.5,11.2,1.8);c.fillRect(-8.2,-12.5+sw*.5,3,1.4);c.fillRect(5.2,-12.5-sw*.5,3,1.4)}
+ if(U==='eng'){c.fillStyle='#fff7a8';c.fillRect(-5.6,-14.6,11.2,1.5);c.fillRect(-1.1,-19.6,2.2,11)}
+ if(U==='dent'){c.fillStyle='#fff';c.fillRect(1.6,-17.4,2.4,2.6)}
  if(U==='chef'){c.fillStyle='#e63946';c.beginPath();c.moveTo(-3.5,-19.6);c.lineTo(3.5,-19.6);c.lineTo(0,-16);c.fill();c.fillStyle='#bbb';circ(c,-1.8,-14,.6);circ(c,1.8,-14,.6);circ(c,-1.8,-11.5,.6);circ(c,1.8,-11.5,.6)}
  if(U==='mech'){c.fillStyle='#2a4f7a';c.fillRect(-4,-17.5,8,7);c.fillRect(-4.6,-19.6,1.8,3);c.fillRect(2.8,-19.6,1.8,3);c.fillStyle='#f4a20d';c.fillRect(1.5,-16.5,1.6,4)}
  if(U==='baker'){c.fillStyle='#e7e7e7';c.fillRect(-4,-15,8,6);c.fillStyle='#bbb';circ(c,-1.5,-17.5,.6);circ(c,1.5,-17.5,.6)}
@@ -540,6 +545,8 @@ function drawPerson(c,x,y,s,L,o={}){
  } else if(hs==='rapado'){c.fillStyle=hc;c.globalAlpha=.4;c.beginPath();c.ellipse(0,hy-2.4,6.4,5,0,Math.PI,0);c.fill();c.globalAlpha=1}
  if(U==='police'){c.fillStyle='#1b2f57';rrect(c,-7,hy-6.6,14,3.6,1.5);rrect(c,-6,hy-10,12,4.4,2);c.fillStyle='#f4c20d';circ(c,0,hy-8,1.2)}
  if(U==='fire'){c.fillStyle='#d32f2f';c.beginPath();c.arc(0,hy-2,7.6,Math.PI,0);c.fill();c.fillRect(-8.6,hy-2.6,17.2,2);c.fillStyle='#f4e04d';rrect(c,-2,hy-8.6,4,4.4,1)}
+ if(U==='eng'){c.fillStyle='#f4c20d';c.beginPath();c.arc(0,hy-2,7.4,Math.PI,0);c.fill();c.fillRect(-8.6,hy-2.6,17.2,2);c.fillStyle='#d9a400';c.fillRect(-1,hy-9,2,6)}
+ if(U==='dent'&&!back){c.fillStyle='#bfe3f7';rrect(c,-4.2,hy+1.6,8.4,4,1.5)}
  if(U==='mech'){c.fillStyle='#2a4f7a';c.beginPath();c.arc(0,hy-2.5,6.9,Math.PI,0);c.fill();c.fillRect(-7,hy-3.4,14,2.2)}
  if(U==='baker'||U==='chef'){c.fillStyle='#fff';c.fillRect(-5,hy-11,10,6);circ(c,-3.4,hy-11.5,3);circ(c,0,hy-12.6,3.4);circ(c,3.4,hy-11.5,3)}
  if(U==='thief'){c.fillStyle='#1b1b1b';c.beginPath();c.arc(0,hy-2.4,6.9,Math.PI,0);c.fill();c.fillRect(-7,hy-3,14,1.8)}
@@ -1058,7 +1065,7 @@ teach:[
  [['🔭','hold',2,'Mira el cielo con el telescopio 🔭: mantén presionado.'],['📚','tap',1,'Busca Júpiter en el libro de planetas 📚.']],
  [['✅','tap',1,'Revisa la tarea ✅.'],['⭐','tap',1,'Ponle una estrellita ⭐.'],['📚','tap',1,'Dale un libro nuevo para leer 📚.']]]};
 const DISTR={vet:['🍫','🎈','✂️','🎸'],doc:['🍦','⚽','🎸','🧦'],pol:['🍩','🎮','🎈','🧦'],fire:['🎈','🍕','🎸','🧸'],bake:['⚽','🧦','📱','🎈'],teach:['🎮','🍭','⚽','🧦']};
-DISTR.chef=['⚽','🧦','🔧','🎈'];DISTR.mech=['🍰','🎈','🧸','🎸'];
+DISTR.chef=['⚽','🧦','🔧','🎈'];DISTR.dent=['🍕','🎈','🔨','🎸'];DISTR.eng=['🍦','🧸','🎈','🎸'];DISTR.mech=['🍰','🎈','🧸','🎸'];
 /* nuevas profesiones: chef y mecánica */
 CASES.chef=[
  C('🍲','Quiero un ajiaco bien calientico.',[],'El ajiaco es la sopa típica de Bogotá: lleva tres clases de papa, pollo, mazorca y guascas.'),
@@ -1092,6 +1099,39 @@ PROC.mech=[
  [['🪛','tap',2,'Quita 2 tornillos 🪛.'],['💡','tap',1,'Pon el bombillo nuevo 💡.'],['✅','tap',1,'Prueba la luz ✅.']],
  [['🚿','rub',1,'Moja el carro 🚿.'],['🧽','rub',1,'Enjabónalo 🧽.'],['🧻','rub',1,'Sécalo 🧻.']],
  [['📏','tap',1,'Mide la presión de las llantas 📏.'],['💨','hold',2,'Infla las llantas 💨.'],['✅','tap',1,'Revisa otra vez ✅.']]];
+/* profesiones: odontología e ingeniería */
+CASES.dent=[
+ C('🦷','Me duele una muela.',[],'La caries es un huequito en el diente que hacen las bacterias cuando comemos dulce y no nos cepillamos.'),
+ C('🪥','¿Cómo me cepillo bien los dientes?',[],'Hay que cepillarse los dientes 3 veces al día, durante 2 minutos.'),
+ C('😁','Vengo a mi limpieza dental.',[],'La seda dental limpia entre los dientes, donde el cepillo no alcanza.'),
+ C('👶','A mi hijo se le está moviendo un diente de leche.',[],'Los niños tienen 20 dientes de leche. Se caen para dar paso a los dientes definitivos.'),
+ C('🍬','¡Me encantan los dulces!',[],'Comer frutas y verduras crudas también ayuda a limpiar los dientes.'),
+ C('😬','Tengo los dientes torcidos.',[],'Los brackets mueven los dientes poquito a poco hasta que quedan derechos.'),
+ C('⚽','Me pegaron un balonazo y me duele un diente.',[],'Los deportistas usan protector bucal para cuidar sus dientes.')];
+CASES.eng=[
+ C('🌉','Necesitamos un puente sobre el río.',[],'Los ingenieros calculan cuánto peso aguanta un puente antes de construirlo.'),
+ C('🏠','Quiero construir mi casa.',[],'Las casas de Bogotá se hacen con ladrillo rojo, como los edificios de este barrio.'),
+ C('💡','Se fue la luz en todo el barrio.',[],'Los ingenieros eléctricos llevan la luz a todas las casas.'),
+ C('🚰','No sale agua en la cocina.',[],'El agua llega a las casas por tubos que diseñan los ingenieros.'),
+ C('🛣️','La calle tiene muchos huecos.',[],'Las vías bien hechas ayudan a que no haya accidentes.'),
+ C('☀️','Quiero luz con la energía del sol.',[],'Los paneles solares convierten la luz del sol en electricidad.'),
+ C('🎠','Diseña un parque de juegos para el barrio.',[],'Los ingenieros revisan que los juegos sean seguros para los niños.')];
+PROC.dent=[
+ [['🪞','tap',2,'Mira los dientes con el espejito 🪞: 2 toques.'],['🔦','tap',1,'Alumbra con la lámpara 🔦.'],['💉','hold',2,'Pon anestesia para que no duela 💉.'],['🪥','rub',1,'Limpia la caries 🪥: frota.'],['⚪','tap',1,'Tapa el huequito con resina ⚪.']],
+ [['🪥','tap',1,'Toma el cepillo 🪥.'],['🧴','tap',1,'Pon crema dental del tamaño de una lenteja 🧴.'],['🪥','rub',2,'Cepilla los dientes de arriba y de abajo 🪥: frota.'],['💧','tap',1,'Enjuágate con agua 💧.']],
+ [['🧤','tap',1,'Ponte los guantes 🧤.'],['🪞','tap',2,'Revisa con el espejito 🪞.'],['🪥','rub',1,'Pule los dientes 🪥.'],['🧵','tap',3,'Pasa la seda dental 🧵: 3 veces.']],
+ [['🪞','tap',1,'Mira el diente 🪞.'],['🧻','tap',1,'Ponle una gasa 🧻.'],['🦷','tap',1,'Saca el diente con cuidado 🦷.'],['🐭','tap',1,'¡Guárdalo para el Ratón Pérez! 🐭']],
+ [['🍬','tap',1,'Explícale que los dulces alimentan a las bacterias 🍬.'],['🍎','tap',2,'Recomiéndale frutas 🍎.'],['🪥','tap',1,'Y cepillarse después de comer 🪥.']],
+ [['🪞','tap',1,'Revisa los dientes 🪞.'],['📸','tap',1,'Toma una radiografía de la boca 📸.'],['🔗','tap',4,'Pon los brackets 🔗: 4 toques.']],
+ [['🧊','hold',2,'Pon hielo 🧊: mantén presionado.'],['🪞','tap',1,'Revisa el diente 🪞.'],['🛡️','tap',1,'Recomiéndale un protector bucal para el fútbol 🛡️.']]];
+PROC.eng=[
+ [['📐','tap',1,'Dibuja el plano 📐.'],['🧮','tap',2,'Haz las cuentas 🧮: 2 toques.'],['🏗️','hold',2,'Levanta el puente con la grúa 🏗️.'],['✅','tap',1,'Prueba que sea seguro ✅.']],
+ [['📐','tap',1,'Dibuja el plano 📐.'],['🧱','tap',4,'Pon 4 filas de ladrillos 🧱.'],['🪟','tap',2,'Pon 2 ventanas 🪟.'],['🚪','tap',1,'Pon la puerta 🚪.']],
+ [['🔍','tap',2,'Busca el daño 🔍.'],['🔌','tap',1,'Cambia el cable 🔌.'],['⚡','hold',2,'Vuelve a conectar la energía ⚡.']],
+ [['🔧','rub',1,'Abre la tubería 🔧.'],['🔍','tap',1,'Busca la fuga 🔍.'],['🧰','tap',1,'Cambia el tubo 🧰.'],['💧','tap',1,'Prueba el agua 💧.']],
+ [['🚧','tap',2,'Pon 2 conos de seguridad 🚧.'],['🪨','tap',3,'Rellena con piedras 🪨.'],['🚜','hold',2,'Aplana con la máquina 🚜.']],
+ [['📏','tap',1,'Mide el techo 📏.'],['🟦','tap',4,'Pon 4 paneles solares 🟦.'],['🔋','tap',1,'Conecta la batería 🔋.']],
+ [['📐','tap',1,'Dibuja el parque 📐.'],['🎠','tap',1,'Pon el carrusel 🎠.'],['🔩','tap',4,'Aprieta 4 tornillos 🔩.'],['✅','tap',1,'Revisa que sea seguro ✅.']]];
 for(const k in CASES)CASES[k].forEach((c,i)=>c.s=PROC[k][i]);
 /* casos avanzados: [paciente, problema, dato, nivel, pasos]. Paso 'pick' = [❓,'pick',0,pregunta,opciones] */
 const ADV={
@@ -1135,6 +1175,16 @@ ADV.mech=[
  ['🌡️','Mi carro se recalienta.','El radiador enfría el motor con agua, como cuando sudamos para refrescarnos.',2,[['❓','pick',0,'¿Qué le falta al motor?',[['💧','Agua en el radiador',1],['🍦','Helado'],['🎈','Globos']]],['🧤','tap',1,'Ponte los guantes: ¡está caliente! 🧤'],['💧','hold',2,'Echa agua al radiador 💧.'],['🌡️','tap',1,'Revisa la temperatura 🌡️.']]],
  ['🚌','El bus del colegio no prende y hay 30 niños esperando.','Los mecánicos revisan los buses del colegio para que los niños viajen seguros.',3,[['🔦','tap',1,'Revisa el motor 🔦.'],['❓','pick',0,'¿Qué es lo más seguro mientras lo arreglas?',[['🚸','Que los niños esperen en un lugar seguro',1],['🛣️','Que esperen en la calle'],['🏃','Que se vayan solos']]],['🔋','tap',1,'Cambia la batería 🔋.'],['🔧','rub',2,'Ajusta los cables 🔧.'],['🔑','tap',1,'Prende el bus 🔑.']]],
  ['⚡','Quiero que mi carro sea eléctrico.','Los carros eléctricos no echan humo por el tubo de escape. ¡El aire queda más limpio!',3,[['🔧','rub',2,'Saca el motor viejo 🔧.'],['🔋','tap',4,'Pon 4 baterías 🔋.'],['🔌','tap',1,'Conecta el cargador 🔌.'],['❓','pick',0,'¿Por qué un carro eléctrico ayuda al planeta?',[['🌍','No echa humo',1],['🎨','Es más bonito'],['🔊','Hace más ruido']]]]]];
+ADV.dent=[
+ ['🦷','Me duele mucho la muela de atrás.','La luz azul del odontólogo endurece la resina en pocos segundos.',2,[['📸','tap',1,'Toma una radiografía 📸.'],['❓','pick',0,'¿Qué ves en la radiografía?',[['🕳️','Una caries muy grande',1],['🌈','Un arcoíris'],['🐛','Un gusano']]],['💉','hold',2,'Pon anestesia 💉.'],['🪥','rub',2,'Limpia la caries 🪥.'],['⚪','tap',2,'Rellena con resina ⚪.'],['💡','hold',2,'Endurece la resina con la luz azul 💡.']]],
+ ['👵','Necesito una prótesis dental nueva.','Las prótesis dentales reemplazan los dientes que se perdieron.',2,[['📏','tap',2,'Toma las medidas de la boca 📏.'],['🧪','hold',2,'Haz el molde 🧪.'],['❓','pick',0,'¿Para qué sirve una prótesis?',[['😁','Para masticar y sonreír',1],['🎵','Para cantar'],['👀','Para ver mejor']]],['🦷','tap',1,'Pruébale la prótesis 🦷.']]],
+ ['🏫','Vamos a un colegio a enseñar a cepillarse.','Los odontólogos visitan colegios para enseñar a cuidar los dientes desde pequeños.',3,[['❓','pick',0,'¿Cuántas veces al día hay que cepillarse?',[['3️⃣','3 veces',1],['1️⃣','1 vez a la semana'],['🔟','10 veces']]],['🪥','tap',10,'Reparte 10 cepillos 🪥.'],['🧴','tap',10,'Reparte 10 cremas dentales 🧴.'],['🎵','hold',2,'Canten la canción del cepillado 🎵.']]],
+ ['🚑','¡Se me cayó un diente completo jugando!','Si un diente definitivo se cae por un golpe, hay que llevarlo rápido al odontólogo dentro de un vaso de leche.',3,[['❓','pick',0,'¿Dónde guardas el diente para salvarlo?',[['🥛','En un vaso de leche',1],['🧻','En una servilleta seca'],['🗑️','En la basura']]],['🥛','tap',1,'Pon el diente en leche 🥛.'],['💉','hold',2,'Pon anestesia 💉.'],['🦷','tap',1,'Vuelve a poner el diente en su lugar 🦷.'],['🔗','tap',2,'Pégalo a los dientes de al lado 🔗.']]]];
+ADV.eng=[
+ ['🏢','¿Cuántos pisos puede tener este edificio?','Bogotá está sobre el suelo blando de un antiguo lago, por eso los edificios necesitan bases muy buenas.',2,[['❓','pick',0,'¿Qué hay que estudiar primero?',[['🪨','Qué tan firme es el suelo',1],['🎨','El color de la pintura'],['🌸','Las flores del jardín']]],['🔍','tap',2,'Estudia el suelo 🔍.'],['🧮','tap',3,'Haz las cuentas 🧮.'],['📐','tap',1,'Dibuja los planos 📐.']]],
+ ['🌧️','Cuando llueve se inunda la calle.','Las alcantarillas llevan el agua de la lluvia lejos de las calles.',2,[['❓','pick',0,'¿Qué construyes?',[['🕳️','Alcantarillas para que el agua se vaya',1],['🧱','Una pared en la mitad de la calle'],['☂️','Un paraguas gigante']]],['🚧','tap',2,'Pon conos de seguridad 🚧.'],['🔧','rub',1,'Instala el tubo 🔧.'],['💧','hold',2,'Prueba con agua 💧.']]],
+ ['🚇','¡Bogotá va a tener metro!','El metro de Bogotá es elevado y llevará a miles de personas cada hora.',3,[['📐','tap',1,'Dibuja la ruta 📐.'],['🧮','tap',3,'Haz los cálculos 🧮.'],['❓','pick',0,'¿Por qué un metro ayuda a la ciudad?',[['🚇','Mueve mucha gente rápido y sin trancones',1],['🐢','Va más lento'],['💨','Echa más humo']]],['🏗️','hold',3,'Construye las columnas 🏗️.'],['🚇','tap',1,'¡Inaugura el metro! 🚇']]],
+ ['🏗️','Hay que hacer un edificio que aguante los temblores.','Colombia tiene una ley para que los edificios aguanten los temblores.',3,[['❓','pick',0,'¿Qué lo hace más fuerte?',[['🔩','Columnas con hierro por dentro',1],['🎈','Paredes de globos'],['🍬','Muros de dulce']]],['🔩','tap',4,'Pon 4 columnas con hierro 🔩.'],['🧱','tap',4,'Levanta los muros 🧱.'],['✅','tap',1,'Revisa que cumpla la norma ✅.']]]];
 for(const k in CASES){CASES[k].forEach(c=>c.lvl=1);for(const a of ADV[k])CASES[k].push({e:a[0],t:a[1],f:a[2],lvl:a[3],s:a[4]})}
 const LVN=['Aprendiz','Asistente','Profesional','Experto'];
 function lvl(){const n=(S.st.cp&&S.st.cp[S.prof])||0;return n>=20?4:n>=12?3:n>=5?2:1}
@@ -1497,7 +1547,7 @@ function emote(k){if(S.mode!=='play'||!player)return;say(player,{wave:'👋 ¡Ho
    if(p.kind==='cit'&&(p.emCd||0)<S.t){p.emCd=S.t+40;addFriend(p,.5)}},250+R()*700)}
  if(k==='dance'&&n>=2)unlock('bailarin')}
 function bldInfo(b){if((S.biT||0)>S.t)return;S.biT=S.t+2.5;
- if(b.kind==='work'){const D={restaurant:'aquí cocinan platos colombianos',garage:'aquí arreglan carros y bicicletas',vet:'aquí curan a las mascotas',bakery:'aquí hornean el pan cada mañana',hospital:'aquí atienden a los enfermos',school:'aquí estudian los niños del barrio',police:'aquí trabaja la policía',fire:'aquí están los bomberos y su camión',shop:'aquí compras ropa, juguetes y mascotas'};toast(`${b.em} ${b.label}: ${D[b.bk]}`);return}
+ if(b.kind==='work'){const D={dentist:'aquí cuidan los dientes',engineer:'aquí diseñan puentes, casas y calles',restaurant:'aquí cocinan platos colombianos',garage:'aquí arreglan carros y bicicletas',vet:'aquí curan a las mascotas',bakery:'aquí hornean el pan cada mañana',hospital:'aquí atienden a los enfermos',school:'aquí estudian los niños del barrio',police:'aquí trabaja la policía',fire:'aquí están los bomberos y su camión',shop:'aquí compras ropa, juguetes y mascotas'};toast(`${b.em} ${b.label}: ${D[b.bk]}`);return}
  const ns=people.filter(p=>p.home===b).map(p=>p.name);toast(`🏠 ${b.name}`+(ns.length?`. Aquí viven ${ns.slice(0,3).join(', ')}${ns.length>3?` y ${ns.length-3} más`:''}`:''))}
 
 /* dibujos extra */
@@ -1712,7 +1762,7 @@ $('#tutGo').onclick=tutNext;$('#tutX').onclick=tutEnd;$('#tutS').onclick=()=>{co
 /* ---------- interiores de los edificios ---------- */
 function E(g,e,x,y,s){g.font=`${Math.round(s)}px sans-serif`;g.textAlign='center';g.textBaseline='bottom';g.fillText(e,x,y)}
 function drawRoom(g,w,h,k){
- const C={vet:['#d8f3e7','#b9e4d0'],doc:['#e6f0fb','#cfe0f5'],pol:['#e2e7f1','#c9d3e6'],fire:['#f4e1dc','#e8c7bf'],bake:['#fbecd5','#f2d9b5'],teach:['#e8f1df','#d3e5c3'],chef:['#fff0e6','#f7d9c4'],mech:['#e4e8eb','#cdd5db'],home:['#fdf1e3','#f5dcc0'],shop:['#f3e8fb','#e2cff2']}[k]||['#eee','#ddd'];
+ const C={vet:['#d8f3e7','#b9e4d0'],doc:['#e6f0fb','#cfe0f5'],pol:['#e2e7f1','#c9d3e6'],fire:['#f4e1dc','#e8c7bf'],bake:['#fbecd5','#f2d9b5'],teach:['#e8f1df','#d3e5c3'],chef:['#fff0e6','#f7d9c4'],mech:['#e4e8eb','#cdd5db'],home:['#fdf1e3','#f5dcc0'],shop:['#f3e8fb','#e2cff2'],dent:['#e3f7f5','#c5ece8'],eng:['#fff4dc','#f4e2b8']}[k]||['#eee','#ddd'];
  const fy=h*.7,u=Math.min(w,h*1.6);
  g.fillStyle=C[0];g.fillRect(0,0,w,fy);g.fillStyle=C[1];g.fillRect(0,fy-h*.09,w,h*.09);
  g.fillStyle='#cdb89a';g.fillRect(0,fy,w,h-fy);g.fillStyle='rgba(0,0,0,.07)';for(let x=0;x<w;x+=Math.max(18,w/14))g.fillRect(x,fy,1.5,h-fy);for(let y=fy;y<h;y+=Math.max(10,h*.08))g.fillRect(0,y,w,1.5);
@@ -1733,6 +1783,8 @@ function drawRoom(g,w,h,k){
   fl(w*.6,w*.3,h*.12);E(g,'📚',w*.7,fy-h*.12,S2*.8);E(g,'🌎',w*.82,fy-h*.12,S2*.8)}
  else if(k==='chef'){g.fillStyle='#444';g.fillRect(w*.55,fy-h*.2,w*.38,h*.2);g.fillStyle='#666';g.fillRect(w*.55,fy-h*.22,w*.38,h*.03);E(g,'🍲',w*.64,fy-h*.21,S2);E(g,'🍳',w*.82,fy-h*.21,S2);g.fillStyle='#999';g.fillRect(w*.35,h*.12,w*.22,3);E(g,'🥄',w*.4,h*.26,S2*.7);E(g,'🔪',w*.47,h*.26,S2*.7);E(g,'🧂',w*.54,h*.26,S2*.7)}
  else if(k==='mech'){g.fillStyle='#c8a26b';g.fillRect(w*.33,h*.08,w*.3,h*.3);E(g,'🔧',w*.4,h*.22,S2*.8);E(g,'🪛',w*.5,h*.22,S2*.8);E(g,'🔨',w*.58,h*.22,S2*.8);E(g,'🛞',w*.45,h*.36,S2*.8);E(g,'🚗',w*.8,fy+h*.08,u*.28);E(g,'🛞',w*.36,fy,S2)}
+ else if(k==='dent'){g.fillStyle='#5fb8ad';g.beginPath();g.moveTo(w*.55,fy-h*.04);g.lineTo(w*.9,fy-h*.04);g.lineTo(w*.92,fy-h*.2);g.lineTo(w*.62,fy-h*.16);g.fill();g.fillStyle='#ccc';g.fillRect(w*.72,fy-h*.04,w*.03,h*.04);g.fillStyle='#888';g.fillRect(w*.6,h*.12,3,h*.25);g.fillStyle='#fffbe0';circ(g,w*.6+1,h*.12,u*.04);g.fillStyle='#fff';g.fillRect(w*.36,h*.1,w*.16,h*.24);E(g,'🦷',w*.44,h*.29,S3*.9);E(g,'🪥',w*.4,h*.36,S2*.6);E(g,'🪞',w*.48,h*.36,S2*.6)}
+ else if(k==='eng'){g.fillStyle='#2c5f9e';g.fillRect(w*.34,h*.08,w*.3,h*.26);g.strokeStyle='rgba(255,255,255,.8)';g.lineWidth=2;g.strokeRect(w*.37,h*.12,w*.12,h*.17);g.beginPath();g.moveTo(w*.52,h*.3);g.lineTo(w*.58,h*.14);g.lineTo(w*.62,h*.3);g.stroke();fl(w*.66,w*.28,h*.15);g.fillStyle='#e8eef5';g.fillRect(w*.67,fy-h*.17,w*.26,h*.03);E(g,'📐',w*.74,fy-h*.16,S2*.8);E(g,'⛑️',w*.86,fy-h*.16,S2*.8);E(g,'🏗️',w*.95,h*.36,S3)}
  else if(k==='shop'){g.fillStyle='#8b6b4a';for(let r=0;r<3;r++)g.fillRect(w*.34,h*(.2+r*.16),w*.58,4);['🧢','👒','🕶️','🎒','🎈','☂️','🛹','🧸','🎁'].forEach((e,i)=>E(g,e,w*(.4+(i%3)*.2),h*(.2+Math.floor(i/3)*.16),S2*.8))}
  else if(k==='home'){g.fillStyle='#8b6b4a';g.fillRect(w*.62,fy-h*.14,w*.3,h*.14);g.fillStyle='#e94f37';g.fillRect(w*.62,fy-h*.17,w*.3,h*.06);g.fillStyle='#fff';g.fillRect(w*.86,fy-h*.2,w*.06,h*.05);
   g.fillStyle='#f4f6f8';g.fillRect(w*.34,fy-h*.38,w*.09,h*.38);g.fillStyle='#ccd';g.fillRect(w*.34,fy-h*.24,w*.09,2);g.fillStyle='#8b6b4a';g.fillRect(w*.46,fy-h*.42,w*.12,h*.42);g.fillStyle='#6b4a2e';g.fillRect(w*.52,fy-h*.42,1.5,h*.42);E(g,'🪴',w*.95,fy,S2);E(g,'📺',w*.75,h*.32,S3)}
@@ -1781,9 +1833,11 @@ const STAFFJ={vet:['Auxiliar veterinario','Auxiliar veterinaria','🐾','Ayudo a
  bakery:['Ayudante de panadería','Ayudante de panadería','🥖','Amaso la masa y saco el pan del horno a las 5 de la mañana.','baker'],
  school:['Rector','Rectora','🏫','Dirijo el colegio y ayudo a los profesores y a los estudiantes.','teacher'],
  restaurant:['Mesero','Mesera','🍽️','Atiendo las mesas y les llevo los platos a los clientes.',null],
+ dentist:['Higienista oral','Higienista oral','🪥','Limpio los dientes de los pacientes y les enseño a cepillarse bien.','dent'],
+ engineer:['Arquitecto','Arquitecta','📐','Dibujo los planos con los ingenieros para que todo quede bonito y seguro.','eng'],
  garage:['Ayudante de taller','Ayudante de taller','🔧','Le paso las herramientas a la mecánica y lavo los carros.','mech'],
  shop:['Tendero','Tendera','🛍️','Tengo la tienda del barrio hace 30 años. ¡Aquí vendo de todo!',null]};
-const BK2ROOM={vet:'vet',hospital:'doc',police:'pol',fire:'fire',bakery:'bake',school:'teach',restaurant:'chef',garage:'mech',shop:'shop'};
+const BK2ROOM={dentist:'dent',engineer:'eng',vet:'vet',hospital:'doc',police:'pol',fire:'fire',bakery:'bake',school:'teach',restaurant:'chef',garage:'mech',shop:'shop'};
 const STAFF=new Map();let IN=null;
 function staffOf(b){if(!STAFFJ[b.bk])return[];if(!STAFF.has(b.id)){const j=STAFFJ[b.bk],L=randomLook(),p=mkPerson('staff',L,0,0);L.uni=j[4];identity(p,'adulto');p.job={n:L.g==='f'?j[1]:j[0],e:j[2],t:j[3]};p.bk=b.bk;STAFF.set(b.id,[p])}return STAFF.get(b.id)}
 function inside(b){return people.filter(p=>p.kind==='cit'&&p.hidden>0&&p.actIn===b)}
@@ -1811,6 +1865,8 @@ function renderInside(msg){const b=IN.b,cv2=$('#inC'),g=cv2.getContext('2d'),W2=
   if(b.bk==='police')acts.push(['📞','¿Cuándo llamo al 123?',()=>renderInside('Llama al 123 si alguien está herido, si ves un incendio o si ves un delito. Di dónde estás y qué pasó.')]);
   if(b.bk==='fire')acts.push(['🚒','Ver el camión',()=>renderInside('El camión de bomberos lleva miles de litros de agua, escaleras y mangueras muy largas. 🚒💦')]);
   if(b.bk==='school')acts.push(['📚','Leer un libro',()=>renderInside('📖 '+readFact())]);
+  if(b.bk==='dentist')acts.push(['🪥','Hacerme una limpieza',()=>renderInside('La higienista te limpió los dientes. ¡Quedaron brillantes! 😁 Recuerda: 3 veces al día.')]);
+  if(b.bk==='engineer')acts.push(['📐','Ver los planos',()=>renderInside('En los planos se ve cómo será un puente nuevo para el barrio: tiene columnas fuertes y una ciclorruta. 🌉')]);
   if(b.bk==='garage')acts.push(['🔧',S.look.acc&&S.look.acc.ride?'Revisar mi '+(S.look.acc.ride==='bici'?'bicicleta':'patineta'):'Ver las herramientas',()=>renderInside(S.look.acc&&S.look.acc.ride?'¡Listo! Te inflaron las llantas y le echaron aceite a la cadena. 🔧':'Llave inglesa, destornillador, gato para subir el carro… ¡cada herramienta tiene su trabajo! 🔧🪛')]);
  }else{
   acts.push(['🔔','Tocar el timbre',()=>{const f=inside(b).filter(p=>p.act!=='😴 Durmiendo');if(f.length){const p=pick(f);renderInside(`${p.name}: “¡Hola, ${S.name}! Sigue, estás en tu casa.” 😊`);addFriend(p,.5)}else renderInside(inside(b).length?'Shhh… todos están durmiendo. 😴':'Tocaste el timbre… pero no hay nadie en casa.')}]);
