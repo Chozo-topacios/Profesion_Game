@@ -20,6 +20,10 @@ Abre `index.html` en el navegador. No necesita instalación.
 | 3. Profesional | 12 clientes | Casos avanzados (cirugías, rescates, investigaciones, multiplicaciones). La instrucción ya no muestra el dibujo de la herramienta: hay que saber cuál es. |
 | 4. Experto | 20 clientes | Los clientes tienen menos paciencia. |
 
+## Entrar a los edificios
+
+Al pararse frente a la puerta de cualquier edificio aparece el botón **🚪 Entrar** (o se toca el edificio). Adentro se ve el lugar dibujado con las personas que están ahí: los vecinos que están en su casa (o durmiendo 💤) y quien trabaja en cada lugar (enfermera, rector, mesero, tendero…). Se les puede tocar para conversar. Cada lugar tiene algo para hacer: tocar el timbre, pedir un chequeo en el hospital, leer un libro en el colegio (enseña un dato nuevo), pedir comida en el restaurante (ajiaco, empanada, chocolate con queso), preguntar en la policía cuándo llamar al 123, ver el camión de bomberos y más.
+
 ## Ayudas para los más pequeños
 
 - **Tutorial con voz:** la primera vez, Copetón (el pajarito de Bogotá) explica en 7 pasos cómo caminar, seguir la flecha, hablar con vecinos, usar los botones, recoger monedas, llamar al 123 y usar el álbum.
