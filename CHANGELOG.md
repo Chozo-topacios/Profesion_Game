@@ -8,7 +8,7 @@
 
 ## 2.01 — 3 de diciembre de 2026
 
-Arreglo: el paraguas comprado no se abría y salía "¡Me estoy mojando!".
+Arreglo: el paraguas comprado no se abría y salía "¡Me estoy mojando!". Commit `7bbf1f6`. Anotado en la pizarra de la versión 2: https://claude.ai/artifact/DuaziMFYLG2aHMRnxoCxze
 
 - Causa: con la misma cuenta abierta en dos dispositivos a la vez, cada uno guardaba su propia copia del progreso encima de la del otro, y así se perdían las compras hechas en el otro dispositivo.
 - Ahora cada dispositivo escucha los cambios de la cuenta en vivo y **mezcla** las copias: lo comprado, las calcomanías, los oficios y datos aprendidos nunca se pierden; de cada profesión se queda el nivel más alto; las monedas son las del cambio más reciente. Aparece el aviso "☁️ Se sincronizó lo que hiciste en otro dispositivo".
