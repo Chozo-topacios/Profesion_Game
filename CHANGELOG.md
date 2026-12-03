@@ -6,6 +6,14 @@
 - **Cambio fundamental** (algo que cambia cómo funciona el juego): la versión siguiente, 2.0, 3.0…
 - Cada versión tiene su etiqueta en git (`v1.0`, `v1.01`…) y su pizarra esquemática en claude.ai.
 
+## 2.01 — 3 de diciembre de 2026
+
+Arreglo: el paraguas comprado no se abría y salía "¡Me estoy mojando!".
+
+- Causa: con la misma cuenta abierta en dos dispositivos a la vez, cada uno guardaba su propia copia del progreso encima de la del otro, y así se perdían las compras hechas en el otro dispositivo.
+- Ahora cada dispositivo escucha los cambios de la cuenta en vivo y **mezcla** las copias: lo comprado, las calcomanías, los oficios y datos aprendidos nunca se pierden; de cada profesión se queda el nivel más alto; las monedas son las del cambio más reciente. Aparece el aviso "☁️ Se sincronizó lo que hiciste en otro dispositivo".
+- Si de verdad no tienes paraguas en ese dispositivo, el aviso lo dice claro y explica cómo conseguirlo.
+
 ## 2.0 — 3 de diciembre de 2026
 
 Cambio fundamental: **multijugador público, sin cuentas**, para jugar en familia. Pizarra esquemática: https://claude.ai/artifact/DuaziMFYLG2aHMRnxoCxze

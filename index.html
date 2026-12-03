@@ -223,7 +223,7 @@ input[type=text]{font:700 16px Nunito,sans-serif;padding:10px 12px;border-radius
       <div class="profs" id="profs"></div>
       <div id="cont"></div>
       <div id="salaBox" hidden><p class="salaT">👨‍👩‍👧 Sala de la familia: <b id="salaN"></b> · todos los que usen este código juegan juntos</p><div class="row" style="margin-top:6px"><input type="text" id="salaIn" maxlength="24" autocomplete="off" aria-label="Código de la sala"><button class="ghost" id="salaGo">Cambiar de sala</button><button class="go" id="salaInv">📋 Invitar a la familia</button></div></div>
-      <p class="ver">Versión 2.0</p>
+      <p class="ver">Versión 2.01</p>
     </div>
   </div>
 
@@ -1570,7 +1570,7 @@ function cityInteract(dt){
  if(t===CW&&!p.cw){const ax=VR.some(v=>tx===v||tx===v+1)?'v':'h';p.cw={safe:lightOf(ax)==='r'};if(!p.cw.safe&&S.cwTip<=0){S.cwTip=25;toast('🚦 ¡Espera! El semáforo de los carros está en verde. Cruza cuando esté en rojo para ellos.',4500)}}
  else if(t!==CW&&t!==RD&&p.cw){if(p.cw.safe){S.st.cross++;S.coins+=1;if(S.st.cross===1||S.st.cross%4===0)toast('🚦 ¡Muy bien! Cruzaste por la cebra con el semáforo en rojo para los carros. +1 🪙');if(S.st.cross>=5)unlock('peaton')}p.cw=null}
  if(t===RD&&!p.cw&&S.jwTip<=0){S.jwTip=30;toast('🦓 Cruza la calle por la cebra (las rayas blancas). ¡Es más seguro!',4500)}
- if(S.rain>0&&!S.inv.paraguas&&!S.rainSaid){S.rainSaid=1;say(p,'¡Me estoy mojando! 🌧️',3);toast('En Bogotá llueve mucho. Compra un paraguas ☂️ en la Tienda 🛍️',5000)}
+ if(S.rain>0&&!S.inv.paraguas&&!S.rainSaid){S.rainSaid=1;say(p,'¡Me estoy mojando! 🌧️',3);toast('No tienes paraguas ☂️. Cómpralo en la Tienda 🛍️ por 10 monedas: se abre solo cuando llueve.',5000)}
  return false;
 }
 function cityTick(dt){
@@ -2084,7 +2084,7 @@ function nextJoke(){if(!JDECK.length)JDECK=shuffle(JOKES.slice());return JDECK.p
 function rainStart(){S.rainSaid=0;if(player&&S.inv.paraguas){say(player,'☂️ ¡Abrí mi paraguas!',2.5);unlock('lluvia')}}
 /* ---------- guardar el progreso en la cuenta y pasarlo entre dispositivos ---------- */
 const CL={db:null,uid:null,ok:true,busy:false,pend:null,timer:null,cloud:null,told:false};
-function progData(){return{prof:S.prof,look:S.look,name:S.name,coins:S.coins,stars:S.stars,inv:S.inv,food:S.food,st:S.st,stk:S.stk,learn:S.learn,savedAt:Date.now()}}
+function progData(){return{prof:S.prof,look:S.look,name:S.name,coins:S.coins,stars:S.stars,inv:S.inv,food:S.food,st:S.st,stk:S.stk,learn:S.learn,savedAt:Date.now(),dev:typeof DEV==='string'?DEV:''}}
 function cloudQueue(d){if(!CL.db||!CL.uid||!CL.ok)return;CL.pend=d;clearTimeout(CL.timer);CL.timer=setTimeout(cloudFlush,2500)}
 async function cloudFlush(){if(CL.busy||!CL.pend||!CL.db)return;const d=CL.pend;CL.pend=null;CL.busy=true;
  try{await CL.db.doc('data/users/'+CL.uid+'/progreso').set(JSON.parse(JSON.stringify(d)));if(!CL.told&&player){CL.told=true;toast('☁️ Tu progreso se guarda en tu cuenta: sigue jugando en otro celular o PC.',5000)}}
@@ -2099,10 +2099,23 @@ function importProg(d){if(!d||typeof d!=='object'||!PROFS[d.prof])return null;co
  if(Array.isArray(d.learn))o.learn=d.learn.slice(0,40).map(x=>String(x).slice(0,40));
  if(o.look.uni&&o.look.uni!==PROFS[o.prof].uni)o.look.uni=PROFS[o.prof].uni;
  return o}
+const DEV='d'+Math.random().toString(36).slice(2,10);
+function mergeProg(a,b){if(!a)return b;if(!b)return a;const nw=(b.savedAt||0)>(a.savedAt||0)?b:a,o=JSON.parse(JSON.stringify(nw));
+ const U=(x,y)=>Object.assign({},x||{},y||{});o.inv=U(a.inv,b.inv);o.stk=U(a.stk,b.stk);o.learn=[...new Set([...(a.learn||[]),...(b.learn||[])])];
+ const sa=a.st||{},sb=b.st||{};o.st=Object.assign({},nw.st||{});for(const k of ['cli','mis','friends','cross','tut','hero','time'])o.st[k]=Math.max(+sa[k]||0,+sb[k]||0);
+ o.st.cp={};for(const k of new Set([...Object.keys(sa.cp||{}),...Object.keys(sb.cp||{})]))o.st.cp[k]=Math.max(+(sa.cp||{})[k]||0,+(sb.cp||{})[k]||0);
+ o.st.facts=[...new Set([...(sa.facts||[]),...(sb.facts||[])])];o.savedAt=Math.max(a.savedAt||0,b.savedAt||0);return o}
+const canonP=o=>JSON.stringify([Object.keys(o.inv||{}).sort(),Object.keys(o.stk||{}).sort(),(o.learn||[]).slice().sort(),o.st&&o.st.cp,(o.st&&o.st.facts||[]).slice().sort(),o.coins]);
+function applyRemote(o){const cur=progData(),m=mergeProg(cur,o),gotNew=Object.keys(m.inv).some(k=>!S.inv[k])||Object.keys(m.stk).some(k=>!S.stk[k]);
+ S.inv=m.inv;S.stk=m.stk;S.learn=m.learn;S.st=m.st;if((o.savedAt||0)>(cur.savedAt||0)){S.coins=m.coins;S.stars=m.stars;S.food=m.food||S.food}
+ if(gotNew)toast('☁️ Se sincronizó lo que hiciste en otro dispositivo.',4000);
+ try{localStorage.setItem('cdp-save',JSON.stringify(progData()))}catch(e){}if(canonP(progData())!==canonP(o))cloudQueue(progData())}
 (async()=>{try{const c=window.claude;if(!c||!c.use)return;const [u,d]=await Promise.all([c.use('user'),c.use('db')]);if(!u||!d)return;const id=await u.id();if(!id)return;CL.db=d;CL.uid=id;
- const snap=await d.doc('data/users/'+id+'/progreso').get();
- if(snap.exists){const cd=importProg(snap.data());const loc=load();if(cd&&(!loc||(cd.savedAt||0)>(loc.savedAt||0))){CL.cloud=cd;if(S.mode==='menu')profCards();else if(S.prof)toast('☁️ En tu cuenta hay un progreso más nuevo. Recarga la página para usarlo.',6000)}}
+ const ref=d.doc('data/users/'+id+'/progreso'),snap=await ref.get();
+ if(snap.exists){const cd=importProg(snap.data());const loc=load();if(cd){const m=mergeProg(loc,cd);CL.cloud=m;try{localStorage.setItem('cdp-save',JSON.stringify(m))}catch(e){}if(S.mode==='menu')profCards();else if(S.prof)applyRemote(cd)}}
  else if(S.prof)save();
+ ref.onSnapshot(sn=>{if(!sn.exists)return;const raw=sn.data();if(!raw||raw.dev===DEV)return;const o=importProg(raw);if(!o)return;
+  if(S.prof&&player)applyRemote(o);else{CL.cloud=mergeProg(CL.cloud||load(),o);if(S.mode==='menu')profCards()}},()=>{});
 }catch(e){}})();
 addEventListener('visibilitychange',()=>{if(document.hidden&&S.prof&&player){save();clearTimeout(CL.timer);cloudFlush()}});
 let XF=null;
