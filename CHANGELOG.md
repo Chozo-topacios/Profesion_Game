@@ -8,7 +8,7 @@
 
 ## 1.0 — 3 de diciembre de 2026
 
-Primera versión completa.
+Primera versión completa. Commit `f48da8e`. Pizarra esquemática: https://claude.ai/artifact/8RU1cQysT22zRN51ZGQdr6
 
 - **Pasos del niño:** elegir profesión → crear personaje → aparecer en la ciudad e ir al trabajo → atender clientes haciendo el procedimiento con herramientas, con instrucciones en pantalla y en voz alta.
 - **14 profesiones**, cada una con 11 casos en 4 niveles (Aprendiz, Asistente, Profesional, Experto): Veterinaria, Medicina, Policía, Bomberos, Panadería, Docencia, Cocina, Aviación, Música, Arquitectura, Marketing, Odontología, Ingeniería y Mecánica.
