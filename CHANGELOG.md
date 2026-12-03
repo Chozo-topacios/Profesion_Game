@@ -6,6 +6,11 @@
 - **Cambio fundamental** (algo que cambia cómo funciona el juego): la versión siguiente, 2.0, 3.0…
 - Cada versión tiene su etiqueta en git (`v1.0`, `v1.01`…) y su pizarra esquemática en claude.ai.
 
+## 2.02 — 3 de diciembre de 2026
+
+- Ya no sale el mensaje "¡Abrí mi paraguas!": el paraguas simplemente se ve abierto sobre el personaje mientras llueve y desaparece cuando escampa.
+- El paraguas se dibuja más grande y con el borde ondulado, para que se note.
+
 ## 2.01 — 3 de diciembre de 2026
 
 Arreglo: el paraguas comprado no se abría y salía "¡Me estoy mojando!". Commit `7bbf1f6`. Anotado en la pizarra de la versión 2: https://claude.ai/artifact/DuaziMFYLG2aHMRnxoCxze
