@@ -2,7 +2,11 @@
 
 Juego web para que los niños conozcan las profesiones jugando en una mini ciudad inspirada en los barrios de ladrillo de Bogotá, con los cerros al fondo.
 
-Abre `index.html` en el navegador. No necesita instalación.
+**Jugar en familia (sin cuenta):** `https://chozo-topacios.github.io/profesion_game/?sala=CODIGO`. Todos los que usen el mismo código de sala juegan juntos. (Requiere GitHub Pages activado en el repositorio.)
+
+**En claude.ai:** https://claude.ai/artifact/NPDYsYxSJysLWV7yf8WqbK
+
+`index.html` se genera con `./build.sh` a partir de `game.html`. Ver `CHANGELOG.md` para las versiones.
 
 ## Pasos del juego
 

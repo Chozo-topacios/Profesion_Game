@@ -6,6 +6,18 @@
 - **Cambio fundamental** (algo que cambia cómo funciona el juego): la versión siguiente, 2.0, 3.0…
 - Cada versión tiene su etiqueta en git (`v1.0`, `v1.01`…) y su pizarra esquemática en claude.ai.
 
+## 2.0 — 3 de diciembre de 2026
+
+Cambio fundamental: **multijugador público, sin cuentas**, para jugar en familia.
+
+- El juego también vive en un sitio propio (GitHub Pages): `https://chozo-topacios.github.io/profesion_game/?sala=CODIGO`. Nadie necesita cuenta.
+- **Salas de familia:** todos los que abren el enlace con el mismo código de sala juegan en la misma ciudad y se ven. En la primera pantalla se ve y se cambia el código; el botón **Invitar a la familia** copia el enlace.
+- La conexión usa un servidor público de mensajes (MQTT: broker.emqx.io y, si falla, broker.hivemq.com). Lo que se envía va **cifrado con el código de la sala** y el canal es un código derivado de la sala, así que nadie más puede leer los nombres ni las posiciones.
+- Todo lo compartido de la 1.0 funciona igual: los jugadores, las emergencias, el balón, la lluvia y la hora, las frases y emociones, y el paso de progreso con código.
+- En el sitio público el progreso se guarda en el navegador de cada dispositivo. La voz es la del dispositivo.
+- En claude.ai el juego sigue funcionando como en la 1.0.
+- Archivos nuevos: `mqtt.min.js` (biblioteca MQTT.js 5.10.1, licencia MIT) y `build.sh`, que genera `index.html` desde `game.html`.
+
 ## 1.0 — 3 de diciembre de 2026
 
 Primera versión completa. Commit `f48da8e`. Pizarra esquemática: https://claude.ai/artifact/8RU1cQysT22zRN51ZGQdr6

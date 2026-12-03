@@ -37,6 +37,11 @@ button:focus-visible{outline:3px solid var(--taxi);outline-offset:2px}
 .plv{display:inline-block;margin-top:5px;font-style:normal;font-weight:800;font-size:12px;background:var(--ink);color:#fff;border-radius:999px;padding:2px 9px}
 .plv.now{background:var(--green)}
 #cont{margin-top:14px}
+.salaT{margin:0;font-weight:800}
+#salaBox{margin-top:12px;padding:10px 12px;background:#fff;border:2px solid var(--line);border-radius:14px}
+.code.sala{font-size:40px;letter-spacing:.04em}
+.link{word-break:break-all;font-weight:700;background:#fff;border:2px solid var(--line);border-radius:12px;padding:8px 12px}
+.note{color:var(--soft);font-size:14px}
 .ver{margin:6px 0 0;text-align:right;font-size:13px;font-weight:700;color:var(--soft)}
 .charg{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:20px;align-items:start}
 .prev{background:var(--pc);border-radius:20px;display:grid;place-items:center;padding:10px;position:sticky;top:0}
@@ -215,7 +220,8 @@ input[type=text]{font:700 16px Nunito,sans-serif;padding:10px 12px;border-radius
       <p class="step" id="stepP">Paso 1: elige la profesión que más te gusta</p>
       <div class="profs" id="profs"></div>
       <div id="cont"></div>
-      <p class="ver">Versión 1.0</p>
+      <div id="salaBox" hidden><p class="salaT">👨‍👩‍👧 Sala de la familia: <b id="salaN"></b> · todos los que usen este código juegan juntos</p><div class="row" style="margin-top:6px"><input type="text" id="salaIn" maxlength="24" autocomplete="off" aria-label="Código de la sala"><button class="ghost" id="salaGo">Cambiar de sala</button><button class="go" id="salaInv">📋 Invitar a la familia</button></div></div>
+      <p class="ver">Versión 2.0</p>
     </div>
   </div>
 
@@ -293,7 +299,7 @@ input[type=text]{font:700 16px Nunito,sans-serif;padding:10px 12px;border-radius
 
   <div class="veil" id="album" hidden>
     <div class="sheet small">
-      <div class="wtop"><div><h2>📒 Álbum de calcomanías</h2><p id="alS"></p></div><div class="row" style="margin:0"><button class="ghost" id="bSwitch">🔄 Cambiar de profesión</button><button class="ghost" id="bSum">📊 Resumen para papás</button><button class="ghost" id="bSend">📲 Pasar mi progreso</button><button class="ghost" id="alX">Cerrar</button></div></div>
+      <div class="wtop"><div><h2>📒 Álbum de calcomanías</h2><p id="alS"></p></div><div class="row" style="margin:0"><button class="ghost" id="bInv" hidden>👨‍👩‍👧 Invitar a la familia</button><button class="ghost" id="bSwitch">🔄 Cambiar de profesión</button><button class="ghost" id="bSum">📊 Resumen para papás</button><button class="ghost" id="bSend">📲 Pasar mi progreso</button><button class="ghost" id="alX">Cerrar</button></div></div>
       <div class="stkg" id="alG"></div>
     </div>
   </div>
@@ -1764,11 +1770,66 @@ function applyPeer(p){const pr=p.presence||{};if(!pr.n)return;let o=OTHERS.get(p
  o.tx=num(pr.x,o.x);o.ty=num(pr.y,o.y);o.n=cleanName(pr.n);o.prof=PROFS[pr.p]?pr.p:'vet';o.look=cleanLook(pr.l);o.dir=oneOf(pr.d,['u','d','l','r'],'d');o.mv=!!pr.m;o.st=oneOf(pr.st,['play','work','home','shop','talk','album'],'play');o.guest=p.guest;o.u=!!pr.u;
  if(pr.s&&pr.s.at!==o.sayAt){o.sayAt=pr.s.at;const i=pr.s.i|0;if(i>=0&&i<PHR.length){o.bub={t:PHR[i],life:3};if(i===10)o.dance=3}}
  if(isNew&&player)toast(`👋 ¡${o.n} entró a la ciudad!`)}
-function netStatus(){const pill=$('#hNet');if(!pill)return;const on=!!ROOM;pill.hidden=!on;if(!on)return;const names=[...OTHERS.values()].map(o=>o.n);$('#hPl').textContent=names.length+1;pill.title=names.length?'Jugando contigo: '+names.join(', '):'Solo tú por ahora. Comparte el enlace para jugar con más personas.'}
-(async()=>{try{const c=window.claude;if(!c||!c.use)return;const r=await c.use('room');if(!r)return;ROOM=r;
+/* ---------- versión 2: multijugador público sin cuentas (MQTT cifrado por sala) ---------- */
+const MQ={client:null,ok:false,fail:false,id:'c'+Math.random().toString(36).slice(2,10),rooms:new Map(),sala:null};
+const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
+const TE=new TextEncoder(),TD=new TextDecoder();
+const cleanSala=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9-]+/g,'-').replace(/^-+|-+$/g,'').slice(0,24);
+function pickSala(){const q=new URLSearchParams(location.search).get('sala');let s=cleanSala(q);if(!s){try{s=cleanSala(localStorage.getItem('cdp-sala'))}catch(e){}}
+ if(!s)s='familia-'+Array.from({length:4},()=>'abcdefghjkmnpqrstuvwxyz'[Math.floor(Math.random()*23)]).join('');
+ try{localStorage.setItem('cdp-sala',s)}catch(e){}
+ try{const u=new URL(location.href);if(u.searchParams.get('sala')!==s){u.searchParams.set('sala',s);history.replaceState(null,'',u)}}catch(e){}
+ return s}
+const inviteLink=()=>{try{const u=new URL(location.href);u.search='';u.hash='';u.searchParams.set('sala',MQ.sala);return u.toString()}catch(e){return location.href}};
+async function mqHash(s){const h=new Uint8Array(await crypto.subtle.digest('SHA-256',TE.encode(s)));return [...h].slice(0,12).map(b=>b.toString(16).padStart(2,'0')).join('')}
+async function mqKey(s){const h=await crypto.subtle.digest('SHA-256',TE.encode('cdp-clave|'+s));return crypto.subtle.importKey('raw',h,'AES-GCM',false,['encrypt','decrypt'])}
+async function mqSeal(key,obj){const iv=crypto.getRandomValues(new Uint8Array(12)),ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,TE.encode(JSON.stringify(obj)))),all=new Uint8Array(12+ct.length);all.set(iv);all.set(ct,12);let s='';for(const b of all)s+=String.fromCharCode(b);return btoa(s)}
+async function mqOpen(key,txt){const bin=atob(txt),b=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)b[i]=bin.charCodeAt(i);return JSON.parse(TD.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},key,b.slice(12))))}
+function mqRoom(scope){
+ const peers=new Map();let mine=null,handlers=[],prev=new Set(),key=null,prefix=null;
+ const r={scope,ready:null,
+  presence:async(patch)=>{mine=Object.assign({},mine||{},patch);for(const k in patch)if(patch[k]===null)delete mine[k];await r.pub();r.emit()},
+  onPeers:(h,onErr)=>{handlers.push(h);setTimeout(r.emit,0);return()=>{handlers=handlers.filter(x=>x!==h)}},
+  peers:()=>r.list(),connected:()=>MQ.ok,
+  join:async(name)=>{const x=mqRoom('x|'+cleanSala(name));await x.ready;return x},
+  leave:async()=>{try{if(MQ.client&&prefix){MQ.client.publish(prefix+MQ.id,'',{retain:true});MQ.client.unsubscribe(prefix+'+')}}catch(e){}MQ.rooms.delete(scope);handlers=[]},
+  list(){const l=[...peers.entries()].map(([id,v])=>({peer:id,by:null,isMe:false,sameTab:false,kind:'viewer',guest:false,presence:v.p,updatedAt:v.seen}));if(mine)l.push({peer:MQ.id,by:null,isMe:true,sameTab:true,kind:'viewer',guest:false,presence:mine,updatedAt:Date.now()});return l},
+  emit(){const l=r.list(),now=new Set(l.map(p=>p.peer)),left=[...prev].filter(id=>!now.has(id)).map(id=>({peer:id}));prev=now;for(const h of handlers){try{h({peers:l,joined:[],left,updated:l})}catch(e){}}},
+  async pub(){if(!MQ.client||!MQ.ok||!mine||!key)return;mine._t=Date.now();try{MQ.client.publish(prefix+MQ.id,await mqSeal(key,mine),{retain:true,qos:0})}catch(e){}},
+  async onMsg(t,txt){const id=t.slice(prefix.length);if(id===MQ.id)return;if(!txt){if(peers.delete(id))r.emit();return}
+   let p;try{p=await mqOpen(key,txt)}catch(e){return}if(!p||typeof p!=='object')return;
+   if(Math.abs(Date.now()-(+p._t||0))>60000){if(Date.now()-(+p._t||0)>120000)try{MQ.client.publish(t,'',{retain:true})}catch(e){}return}
+   peers.set(id,{p,seen:Date.now()});r.emit()},
+  sweep(){const now=Date.now();let ch=false;for(const [id,v] of peers)if(now-v.seen>16000){peers.delete(id);ch=true}if(ch)r.emit()},
+  get prefix(){return prefix}};
+ r.ready=(async()=>{key=await mqKey(scope);prefix='cdp2/'+(await mqHash('tema|'+scope))+'/';MQ.rooms.set(scope,r);if(MQ.client&&MQ.ok){MQ.client.subscribe(prefix+'+');r.pub()}})();
+ return r}
+async function mqStart(){MQ.sala=pickSala();const lobby=mqRoom('sala|'+MQ.sala);await lobby.ready;
+ const q=new URLSearchParams(location.search).get('broker'),list=q?[q]:BROKERS;let i=0;
+ const tryNext=()=>{if(i>=list.length){MQ.fail=true;netStatus();return}const u=list[i++];let done=false;
+  const c=mqtt.connect(u,{clientId:'cdp_'+MQ.id,clean:true,keepalive:20,reconnectPeriod:3000,connectTimeout:7000,will:{topic:lobby.prefix+MQ.id,payload:'',retain:true,qos:0}});
+  const to=setTimeout(()=>{if(!done){done=true;try{c.end(true)}catch(e){}tryNext()}},9000);
+  c.on('connect',()=>{done=true;clearTimeout(to);MQ.client=c;MQ.ok=true;MQ.fail=false;for(const r of MQ.rooms.values()){c.subscribe(r.prefix+'+');r.pub()}netStatus()});
+  c.on('close',()=>{MQ.ok=false;netStatus()});
+  c.on('message',(t,m)=>{for(const r of MQ.rooms.values())if(r.prefix&&t.startsWith(r.prefix)){r.onMsg(t,m.toString());break}})};
+ tryNext();
+ setInterval(()=>{for(const r of MQ.rooms.values()){r.pub();r.sweep()}},5000);
+ addEventListener('pagehide',()=>{try{if(MQ.client)for(const r of MQ.rooms.values())MQ.client.publish(r.prefix+MQ.id,'',{retain:true})}catch(e){}});
+ return lobby}
+function openInvite(){const link=inviteLink();
+ $('#xfB').innerHTML='<div class="wtop"><h2>👨‍👩‍👧 Invitar a la familia</h2><button class="ghost" id="xfX">Cerrar</button></div><p>Todos los que abran este enlace juegan en la misma ciudad y se ven entre ellos. No necesitan cuenta.</p><p class="code sala" id="ivS"></p><p class="link" id="ivL"></p><div class="row"><button class="go" id="ivC">📋 Copiar el enlace</button></div><p id="xfS" aria-live="polite"></p><p class="note">Usa nombres de personaje o apodos, no nombres completos. Para jugar en otra sala, cambia el código en la primera pantalla.</p>';
+ $('#ivS').textContent=MQ.sala;$('#ivL').textContent=link;$('#xfer').hidden=false;$('#xfX').onclick=xferClose;
+ $('#ivC').onclick=async()=>{try{await navigator.clipboard.writeText(link);$('#xfS').textContent='✅ Enlace copiado. Pégalo en WhatsApp o en un correo.'}catch(e){$('#xfS').textContent='Copia el enlace de arriba a mano.'}}}
+function netStatus(){const pill=$('#hNet');if(!pill)return;if(MQ.fail&&!MQ.ok){pill.hidden=false;$('#hPl').textContent='⚠️';pill.title='No se pudo conectar con los demás jugadores. Puedes seguir jugando solo.';return}const on=!!ROOM;pill.hidden=!on;if(!on)return;const names=[...OTHERS.values()].map(o=>o.n);$('#hPl').textContent=names.length+1;pill.title=(MQ.sala?`Sala ${MQ.sala}. `:'')+(names.length?'Jugando contigo: '+names.join(', '):'Solo tú por ahora. Comparte el enlace para jugar con más personas.')}
+function attachRoom(r){ROOM=r;
  r.onPeers(ch=>{for(const p of ch.left){const o=OTHERS.get(p.peer);if(o&&player)toast(`👋 ${o.n} salió de la ciudad`);OTHERS.delete(p.peer)}
   for(const p of ch.peers)if(!p.sameTab&&p.kind==='viewer')applyPeer(p);netRoles(ch);netStatus()},()=>{ROOM=null;OTHERS.clear();netStatus()});
- netStatus()}catch(e){ROOM=null}})();
+ netStatus()}
+function salaUI(){$('#salaBox').hidden=false;$('#salaN').textContent=MQ.sala;$('#salaIn').value=MQ.sala;$('#bInv').hidden=false;
+ $('#salaGo').onclick=()=>{const c=cleanSala($('#salaIn').value);if(!c||c===MQ.sala)return;try{localStorage.setItem('cdp-sala',c)}catch(e){}const u=new URL(location.href);u.searchParams.set('sala',c);location.href=u.toString()};
+ $('#salaInv').onclick=openInvite;$('#bInv').onclick=openInvite}
+(async()=>{try{const c=window.claude;if(c&&c.use){const r=await c.use('room');if(r)return attachRoom(r)}
+ if(window.mqtt&&window.crypto&&crypto.subtle){attachRoom(await mqStart());salaUI()}}catch(e){ROOM=null}})();
 function netTick(dt){
  remTick(dt);
  for(const o of OTHERS.values()){const dx=o.tx-o.x,dy=o.ty-o.y,d=Math.hypot(dx,dy);if(d>T*6){o.x=o.tx;o.y=o.ty}else{const k=Math.min(1,dt*8);o.x+=dx*k;o.y+=dy*k}if(o.mv)o.ph+=dt*12;if(o.dance>0)o.dance-=dt;if(o.bub){o.bub.life-=dt;if(o.bub.life<=0)o.bub=null}}
