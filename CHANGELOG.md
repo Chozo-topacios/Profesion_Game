@@ -8,7 +8,7 @@
 
 ## 2.0 — 3 de diciembre de 2026
 
-Cambio fundamental: **multijugador público, sin cuentas**, para jugar en familia.
+Cambio fundamental: **multijugador público, sin cuentas**, para jugar en familia. Pizarra esquemática: https://claude.ai/artifact/DuaziMFYLG2aHMRnxoCxze
 
 - El juego también vive en un sitio propio (GitHub Pages): `https://chozo-topacios.github.io/profesion_game/?sala=CODIGO`. Nadie necesita cuenta.
 - **Salas de familia:** todos los que abren el enlace con el mismo código de sala juegan en la misma ciudad y se ven. En la primera pantalla se ve y se cambia el código; el botón **Invitar a la familia** copia el enlace.
